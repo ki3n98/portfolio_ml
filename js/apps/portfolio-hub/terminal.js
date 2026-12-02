@@ -1,4 +1,4 @@
-// Portfolio Hub as a working DOS-style terminal (C:\Kien Pham).
+// Portfolio Hub as a working DOS-style terminal (C:\Kien_Pham).
 // The scrollback IS the landing page; the prompt at the bottom drives it.
 // Ported from mockups/terminal-hub.js.
 
@@ -10,7 +10,7 @@ import { RESUME_PDF, GITHUB, LINKEDIN } from './shared.js';
 import { escapeHtml } from '../../utils.js';
 import { textAny, scrambleBanner, type, progress, FONT_NAMES } from '../../lib/ascii.js';
 
-const PS1 = 'C:\\Kien Pham>';
+const PS1 = 'C:\\Kien_Pham>';
 const projects = PORTFOLIO_PROJECTS.filter(p => p.includeInOverview !== false);
 const experience = PORTFOLIO_EXPERIENCE;
 const skillGroups = SKILL_GROUPS;
@@ -26,7 +26,7 @@ const $ = s => document.querySelector(s);
 const screen = $('#term-screen');
 const crt = $('#term-crt');
 const input = $('#term-cmd');
-const term = $('#term');
+const win = $('#window-portfolio');
 const bannerEl = $('#term-banner');
 const bootline = $('#term-bootline');
 const counts = $('#term-counts');
@@ -251,7 +251,7 @@ CMDS.font = async arg => {
 CMDS.color = arg => {
   const c = ['amber', 'green', 'white'].find(x => x.startsWith((arg || '').slice(0, 3).toLowerCase()));
   if (!c) return line('  Usage: color amber|green|white', 'err');
-  term.dataset.ph = c;
+  win.dataset.ph = c;
   phspin.innerHTML = `phosphor <b>${c}</b>`;
   line(`  phosphor → ${hi(c)}`);
 };
@@ -349,7 +349,7 @@ function onFontSpinClick() {
 }
 function onPhSpinClick() {
   const order = ['amber', 'green', 'white'];
-  CMDS.color(order[(order.indexOf(term.dataset.ph) + 1) % 3]);
+  CMDS.color(order[(order.indexOf(win.dataset.ph) + 1) % 3]);
 }
 function onFocus() { crt.classList.add('focused'); }
 function onBlur() { crt.classList.remove('focused'); }
@@ -403,7 +403,7 @@ async function boot() {
 }
 
 export function initPortfolioHub() {
-  if (!term) { console.warn('[terminal] hub window missing'); return () => {}; }
+  if (!win) { console.warn('[terminal] hub window missing'); return () => {}; }
   alive = true;
   timers.forEach(clearInterval); timers = [];
 

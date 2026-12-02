@@ -93,7 +93,7 @@ export function frame(opts) {
 <div class="stage">
   <div class="mockwin">
     <header class="tb">
-      <span class="tb__title"><img src="${A}/assets/icons/my-computer.png" alt="" />C:\\Kien Pham</span>
+      <span class="tb__title"><img src="${A}/assets/icons/my-computer.png" alt="" />C:\\Kien_Pham</span>
       <span class="tb__btns">
         <button class="tb__btn" aria-label="Minimize">&#8211;</button>
         <button class="tb__btn" aria-label="Maximize">&#9633;</button>
@@ -104,7 +104,7 @@ export function frame(opts) {
     <div class="addrbar">
       <button class="addrbar__back">Back</button>
       <span class="addrbar__fwd">&#10148;</span>
-      <span class="addrbar__field"><img src="${A}/assets/icons/local-disk.png" alt="" />C:\\Kien Pham</span>
+      <span class="addrbar__field"><img src="${A}/assets/icons/local-disk.png" alt="" />C:\\Kien_Pham</span>
       <span class="addrbar__go">Go</span>
     </div>
     <div class="hubbody">
@@ -119,7 +119,7 @@ export function frame(opts) {
 </div>
 <div class="taskbar">
   <span class="taskbar__start">Kien</span>
-  <span class="taskbar__item">C:\\Kien Pham</span>
+  <span class="taskbar__item">C:\\Kien_Pham</span>
   <span class="taskbar__clock">10:38 PM PST</span>
 </div>`;
 }

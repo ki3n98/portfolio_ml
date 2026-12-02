@@ -46,6 +46,7 @@ export function focusWindow(id) {
   if (!win) return;
   topZ += 1;
   win.style.setProperty('--win-z', String(topZ));
+  WINDOW_IDS.forEach(wid => windowEls[wid].setAttribute('aria-focused', wid === id ? 'true' : 'false'));
   updateTaskbar();
 }
 

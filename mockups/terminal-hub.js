@@ -1,4 +1,4 @@
-// Mockup: "C:\Kien Pham" as a working amber CRT terminal.
+// Mockup: "C:\Kien_Pham" as a working amber CRT terminal.
 // The scrollback IS the landing page; the prompt at the bottom drives it.
 
 import { projects, experience, skillGroups, esc } from './win95-common.js';
@@ -6,7 +6,7 @@ import { PROJECT_DETAILS } from '../js/data/project-details.js';
 import { RESUME_PDF, GITHUB, LINKEDIN } from '../js/apps/portfolio-hub/shared.js';
 import { textAny, scrambleBanner, type, progress, FONT_NAMES } from './ascii.js';
 
-const PS1 = 'C:\\Kien Pham>';
+const PS1 = 'C:\\Kien_Pham>';
 const $ = s => document.querySelector(s);
 const screen = $('#screen');
 const crt = $('.crt');

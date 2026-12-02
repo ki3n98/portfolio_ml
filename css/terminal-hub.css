@@ -5,25 +5,22 @@
    ============================================================================ */
 
 /* ----- palette (switchable with the `color` command) --------------------- */
-.term[data-ph="amber"] {
+[data-ph="amber"] {
   --ph: #FFB000; --ph-bright: #FFD27D; --ph-dim: #A9740A; --ph-faint: #5c4207;
   --ph-accent: #7DFFE0; --ph-warn: #FF7A45;
   --screen: #0a0600; --screen-2: #140c02; --glow: rgba(255, 176, 0, .38);
-  --chrome-1: #3a2a06; --chrome-2: #241a06; --chrome-3: #1b1404;
   --btn: #2b2109; --btn-hi: #3c2e0c; --btn-edge: #5c4a1c;
 }
-.term[data-ph="green"] {
+[data-ph="green"] {
   --ph: #4CE27A; --ph-bright: #B4FFC9; --ph-dim: #1d8f45; --ph-faint: #0f4a25;
   --ph-accent: #FFE66D; --ph-warn: #FF8A5C;
   --screen: #030905; --screen-2: #06130b; --glow: rgba(76, 226, 122, .35);
-  --chrome-1: #0d2c18; --chrome-2: #071a0e; --chrome-3: #04120a;
   --btn: #0c2716; --btn-hi: #12391f; --btn-edge: #1f5c33;
 }
-.term[data-ph="white"] {
+[data-ph="white"] {
   --ph: #E4E1D8; --ph-bright: #FFFFFF; --ph-dim: #8C887E; --ph-faint: #46433d;
   --ph-accent: #7FC7FF; --ph-warn: #FF9E7A;
   --screen: #0d0d0d; --screen-2: #171717; --glow: rgba(255, 255, 255, .18);
-  --chrome-1: #3a3a3a; --chrome-2: #232323; --chrome-3: #161616;
   --btn: #2b2b2b; --btn-hi: #3c3c3c; --btn-edge: #5c5c5c;
 }
 
@@ -32,7 +29,6 @@
   background: var(--screen);
 }
 .window--terminal .window__titlebar {
-  background: linear-gradient(90deg, var(--chrome-1), var(--chrome-2) 60%, var(--chrome-3));
   border-bottom: 1px solid #000;
   color: var(--ph-bright);
   font-family: "Lucida Console", "Courier New", "DejaVu Sans Mono", monospace;
@@ -162,8 +158,8 @@
 /* items (project / experience tiles) */
 .term .item { padding: 6px 0 7px; border-bottom: 1px solid rgba(255, 255, 255, .05); }
 .term .item:hover { background: rgba(255, 176, 0, .05); }
-.term[data-ph="green"] .item:hover { background: rgba(76, 226, 122, .05); }
-.term[data-ph="white"] .item:hover { background: rgba(255, 255, 255, .05); }
+[data-ph="green"] .item:hover { background: rgba(76, 226, 122, .05); }
+[data-ph="white"] .item:hover { background: rgba(255, 255, 255, .05); }
 .term .item__head { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
 .term .item__n { color: var(--ph-accent); }
 .term .item__title { color: var(--ph-bright); font-weight: 700; cursor: pointer; }

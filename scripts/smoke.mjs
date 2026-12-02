@@ -787,7 +787,7 @@ try {
   check(await page.evaluate(() => document.getElementById('gd-overview-cta').classList.contains('active')), 'GD CTA bar not active after scroll to end');
   await close('projects');
 
-  // Portfolio hub: the terminal (C:\Kien Pham).
+  // Portfolio hub: the terminal (C:\Kien_Pham).
   await open('portfolio');
   await page.waitForTimeout(1500); // let the boot sequence paint
   check(await page.evaluate(() => !!document.querySelector('#term-screen .item')), 'hub terminal shows no project tiles');
@@ -802,9 +802,9 @@ try {
   await typeCmd('dir');
   check(await page.evaluate(() => document.getElementById('term-screen').textContent.includes('resume.pdf')), 'terminal `dir` did not list resume.pdf');
   await typeCmd('color green');
-  check(await page.evaluate(() => document.getElementById('term').dataset.ph === 'green'), 'terminal `color green` did not re-tint the window');
+  check(await page.evaluate(() => document.getElementById('window-portfolio').dataset.ph === 'green'), 'terminal `color green` did not re-tint the window');
   await typeCmd('color amber');
-  check(await page.evaluate(() => document.getElementById('term').dataset.ph === 'amber'), 'terminal `color amber` did not restore the phosphor');
+  check(await page.evaluate(() => document.getElementById('window-portfolio').dataset.ph === 'amber'), 'terminal `color amber` did not restore the phosphor');
   // click-to-open: the project tile title runs `open`
   await page.evaluate(() => document.querySelector('#term-screen .item__title').click());
   await page.waitForTimeout(800);

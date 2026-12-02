@@ -6,7 +6,7 @@
    2. Overrides the handful of places that hard-code Luna gradients/hexes
       (window buttons, taskbar, explorer task pane, context menu).
 
-   Deliberately flat: 95 has no gradients except the title bar's navy sweep.
+   Deliberately flat: no gradients anywhere, solid fills and bevels only.
    ========================================================================== */
 :root {
   /* Core 95 grays */
@@ -76,9 +76,49 @@
   min-height: 26px;
   font-size: 12px;
   text-shadow: none;
-  background: linear-gradient(to right, #000080 0%, #1084D0 100%);
+  background: #000080;
+  color: #fff;
   box-shadow: none;
 }
+
+/* Inactive windows: darker gray title bar with black text, like real 95. */
+.window[aria-focused="false"] .window__titlebar {
+  background: #808080;
+  color: #000;
+}
+
+/* Sub-window dialogs: flat gray shells, hard 95 offset shadow, flat navy title bars. */
+.save-dialog__dialog,
+.picture-viewer__dialog {
+  border: 2px solid;
+  border-color: var(--w95-light) var(--w95-dark) var(--w95-dark) var(--w95-light);
+  border-radius: 0;
+  box-shadow: inset 1px 1px 0 var(--w95-white), inset -1px -1px 0 var(--w95-shadow),
+              3px 3px 0 rgba(0, 0, 0, 0.35);
+}
+.save-dialog__titlebar,
+.picture-viewer__titlebar {
+  background: #000080;
+  color: #fff;
+  text-shadow: none;
+  border-radius: 0;
+}
+.save-dialog__close,
+.picture-viewer__close {
+  width: 20px;
+  height: 18px;
+  border: 1px solid;
+  border-color: var(--w95-white) var(--w95-dark) var(--w95-dark) var(--w95-white);
+  border-radius: 0;
+  background: var(--w95-face);
+  box-shadow: inset 1px 1px 0 var(--w95-light), inset -1px -1px 0 var(--w95-shadow);
+  color: #000;
+  font-size: 1rem;
+  line-height: 1;
+  cursor: pointer;
+}
+.save-dialog__close:hover,
+.picture-viewer__close:hover { filter: none; }
 
 .window__btn {
   width: 20px;
@@ -104,14 +144,30 @@
 }
 
 .window__btn--close::before,
-.window__btn--minimize::before,
-.window__btn--maximize::before { background: #000; }
+.window__btn--close::after,
+.window__btn--minimize::before { background: #000; }
 
-.window__btn--close::before { background: #000; }
+.window__btn--maximize::before {
+  background: transparent;
+  border: 1.5px solid #000;
+  border-top-width: 3px;
+}
 
-/* Unfocused windows lose the navy sweep, like real 95. */
-.window[aria-focused="false"] .window__titlebar {
-  background: linear-gradient(to right, #808080 0%, #B5B5B5 100%);
+/* Terminal window: keep the phosphor titlebar text, but match the flat gray buttons. */
+.window.window--terminal .window__btn {
+  width: 20px;
+  height: 18px;
+  border-radius: 0;
+  border: 1px solid;
+  border-color: var(--w95-white) var(--w95-dark) var(--w95-dark) var(--w95-white);
+  background: var(--w95-face);
+  box-shadow: inset 1px 1px 0 var(--w95-light), inset -1px -1px 0 var(--w95-shadow);
+  color: #000;
+}
+.window.window--terminal .window__btn:hover,
+.window.window--terminal .window__btn--close:hover {
+  background: var(--w95-face);
+  color: #000;
 }
 
 /* ----- Menu / toolbars / status bars ----------------------------------- */
@@ -208,7 +264,7 @@
   height: var(--nav-height);
   background: var(--w95-face);
   border-top: 1px solid var(--w95-white);
-  box-shadow: inset 0 1px 0 var(--w95-light), 0 -2px 6px rgba(0, 0, 0, 0.25);
+  box-shadow: inset 0 1px 0 var(--w95-light);
 }
 
 .nav__logo {
@@ -244,7 +300,7 @@
 
 .nav__item--active,
 .nav__item[aria-current="true"] {
-  background-image: repeating-linear-gradient(45deg, var(--w95-light) 0 2px, var(--w95-face) 2px 4px);
+  background: var(--w95-face);
   border-color: var(--w95-shadow) var(--w95-white) var(--w95-white) var(--w95-shadow);
   box-shadow: inset 1px 1px 0 var(--w95-dark);
 }
@@ -275,7 +331,7 @@
   top: 0;
   bottom: 0;
   width: 30px;
-  background: linear-gradient(to bottom, #000080, #1084D0);
+  background: #000080;
   color: #fff;
   font: 700 14px/1 var(--font-heading);
   letter-spacing: .08em;
@@ -366,7 +422,7 @@ button:not([class*="tb__"]):not(.tb__btn) {
 
 /* Open window = pressed button with the 95 dither fill. */
 .taskbar-btn.active {
-  background-image: repeating-linear-gradient(45deg, var(--w95-light) 0 2px, var(--w95-face) 2px 4px);
+  background: var(--w95-face);
   border-color: var(--w95-shadow) var(--w95-white) var(--w95-white) var(--w95-shadow);
   box-shadow: inset 1px 1px 0 var(--w95-dark);
 }
@@ -376,9 +432,7 @@ body,
 .desktop,
 #desktop {
   background-color: #008080;
-  background-image:
-    repeating-linear-gradient(45deg, rgba(255, 255, 255, .035) 0 2px, transparent 2px 4px),
-    repeating-linear-gradient(-45deg, rgba(0, 0, 0, .035) 0 2px, transparent 2px 4px);
+  background-image: none;
 }
 
 /* Desktop icon labels read white-on-teal without a Luna halo */
@@ -401,7 +455,7 @@ input[type="text"], input[type="email"], input[type="search"], textarea, select 
 /* Scrollbars (WebKit/Blink) — the single most-noticeable 95 tell */
 ::-webkit-scrollbar { width: 16px; height: 16px; }
 ::-webkit-scrollbar-track {
-  background: repeating-conic-gradient(var(--w95-light) 0% 25%, var(--w95-face) 0% 50%) 0 0 / 2px 2px;
+  background: var(--w95-face);
 }
 ::-webkit-scrollbar-thumb {
   background: var(--w95-face);

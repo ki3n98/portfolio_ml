@@ -95,7 +95,7 @@ export function frame(opts) {
 <div class="stage">
   <div class="mockwin" data-flavour="${opts.flavour ?? 'classic'}">
     <header class="tb">
-      <span class="tb__title"><img src="${A}/assets/icons/my-computer.png" alt="" />C:\\Kien Pham</span>
+      <span class="tb__title"><img src="${A}/assets/icons/my-computer.png" alt="" />C:\\Kien_Pham</span>
       <span class="tb__btns">
         <button class="tb__btn" aria-label="Minimize">&#8211;</button>
         <button class="tb__btn" aria-label="Maximize">&#9633;</button>
@@ -105,7 +105,7 @@ export function frame(opts) {
     <div class="menubar">${MENU.map(m => `<span>${m}</span>`).join('')}</div>
     <div class="addrbar">
       <button class="addrbar__back">&#9664; Back</button>
-      <span class="addrbar__field"><img src="${A}/assets/icons/local-disk.png" alt="" />C:\\Kien Pham</span>
+      <span class="addrbar__field"><img src="${A}/assets/icons/local-disk.png" alt="" />C:\\Kien_Pham</span>
       <span class="addrbar__spacer"></span>
       ${opts.addrExtra ?? ''}
     </div>
@@ -121,7 +121,7 @@ export function frame(opts) {
 </div>
 <div class="taskbar">
   <span class="taskbar__start"><img src="${A}/assets/icons/windows-95.png" alt="" />Start</span>
-  <span class="taskbar__item">C:\\Kien Pham</span>
+  <span class="taskbar__item">C:\\Kien_Pham</span>
   <span class="taskbar__clock">10:38 PM</span>
 </div>`;
 }
