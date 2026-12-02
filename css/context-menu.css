@@ -75,3 +75,28 @@
   margin: 3px 2px;
   background: #808080;
 }
+
+/* ---- keyboard highlight (same look as :hover) ---- */
+.context-menu__item--hot,
+.context-menu__item--hot:active {
+  color: #fff;
+  background: var(--xp-menu-highlight);
+  border: 1px solid var(--xp-menu-highlight);
+}
+
+/* ---- active-item bullet (checked items) ---- */
+/* Only menus that contain a checked item reserve the gutter, so every other
+   context menu keeps its original padding. */
+.context-menu--checkable .context-menu__item {
+  padding-left: 20px;
+}
+
+.context-menu__check {
+  position: absolute;
+  left: 5px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 0.6rem;
+  line-height: 1;
+  color: inherit;
+}

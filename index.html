@@ -203,32 +203,8 @@
 
   <!-- Desktop (background + icons) -->
   <div class="desktop" id="desktop">
-    <div class="desktop__icons">
-      <button type="button" class="desktop-icon" data-window="portfolio" aria-label="Open Kien Pham portfolio">
-        <span class="desktop-icon__img" style="--icon-url: url('../assets/icons/local-disk.png')" aria-hidden="true"></span>
-        <span class="desktop-icon__label">Kien Pham (C:)</span>
-      </button>
-      <button type="button" class="desktop-icon" data-window="hero" aria-label="Open About Me">
-        <span class="desktop-icon__img" style="--icon-url: url('../assets/icons/my-computer.png')" aria-hidden="true"></span>
-        <span class="desktop-icon__label">About Me</span>
-      </button>
-      <button type="button" class="desktop-icon" data-window="experience" aria-label="Open Experience">
-        <span class="desktop-icon__img" style="--icon-url: url('../assets/icons/briefcase.png')" aria-hidden="true"></span>
-        <span class="desktop-icon__label">Experience</span>
-      </button>
-      <button type="button" class="desktop-icon" data-window="projects" aria-label="Open Gradient Descent project showcase">
-        <span class="desktop-icon__img" style="--icon-url: url('../assets/icons/slideshow.png')" aria-hidden="true"></span>
-        <span class="desktop-icon__label">Gradient Descent.exe</span>
-      </button>
-      <button type="button" class="desktop-icon" data-window="contact" aria-label="Open Contact">
-        <span class="desktop-icon__img" style="--icon-url: url('../assets/icons/email.png')" aria-hidden="true"></span>
-        <span class="desktop-icon__label">Contact</span>
-      </button>
-      <button type="button" class="desktop-icon" data-window="resume" aria-label="Open Resume">
-        <span class="desktop-icon__img" style="--icon-url: url('../assets/icons/resume-pdf.png')" aria-hidden="true"></span>
-        <span class="desktop-icon__label">Resume.pdf</span>
-      </button>
-    </div>
+    <!-- Icons are rendered by js/desktop/desktop-icons.js from its item store. -->
+    <div class="desktop__icons" id="desktop-icons" role="listbox" aria-label="Desktop items"></div>
   </div>
 
   <!-- Windows -->

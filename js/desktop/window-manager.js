@@ -170,10 +170,12 @@ export function initWindowManager() {
     });
   }
 
+  // Taskbar buttons and any other [data-window] trigger open on click.
+  // Desktop icons are not part of this loop: desktop-icons.js renders them after
+  // this init runs and wires their own single-click select / double-click open.
   document.querySelectorAll('[data-window]').forEach(el => {
     if (el.classList.contains('window')) return;
-    const eventName = el.classList.contains('desktop-icon') ? 'dblclick' : 'click';
-    el.addEventListener(eventName, (e) => {
+    el.addEventListener('click', (e) => {
       e.preventDefault();
       toggleOrFocusWindow(el.dataset.window);
     });

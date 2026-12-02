@@ -24,10 +24,13 @@ export function closeContextMenu() {
   openSubEl?.remove();
   openSubEl = null;
   keptOpenId  = null;
+  kbMenu = null;
+  kbIndex = -1;
   const m = document.getElementById('context-menu');
   if (!m) return;
   if (m._ctxClose)    document.removeEventListener('mousedown', m._ctxClose);
   if (m._ctxEsc)      window.removeEventListener('keydown', m._ctxEsc, { capture: true });
+  if (m._ctxKeys)     window.removeEventListener('keydown', m._ctxKeys);
   if (m._ctxResize)   window.removeEventListener('resize', m._ctxResize);
   if (m._ctxMenuLeave) m.removeEventListener('mouseleave', m._ctxMenuLeave);
   if (m.parentNode) m.remove();
@@ -45,6 +48,15 @@ function makeItemDOM(item) {
   btn.setAttribute('role', 'menuitem');
   btn.innerHTML = escapeHtml(item.label);
 
+  if (item.checked) {
+    btn.classList.add('context-menu__item--checked');
+    btn.setAttribute('aria-checked', 'true');
+    const bullet = document.createElement('span');
+    bullet.className = 'context-menu__check';
+    bullet.setAttribute('aria-hidden', 'true');
+    bullet.textContent = '\u25CF';
+    btn.insertBefore(bullet, btn.firstChild);
+  }
   if (item.disabled) {
     btn.classList.add('context-menu__item--disabled');
     btn.setAttribute('aria-disabled', 'true');
@@ -72,6 +84,7 @@ function createMenu(items, ariaLabel) {
   menu.className = 'context-menu';
   menu.setAttribute('role', 'menu');
   menu.setAttribute('aria-label', ariaLabel);
+  markCheckable(menu, items);
 
   items.forEach(item => {
     if (item === null) {
@@ -84,6 +97,11 @@ function createMenu(items, ariaLabel) {
     }
   });
   return menu;
+}
+
+// Menus that contain a checked item reserve a left gutter for the bullets.
+function markCheckable(menu, items) {
+  if (items.some(item => item && item.checked)) menu.classList.add('context-menu--checkable');
 }
 
 /* ── positioning ───────────────────────────────── */
@@ -119,6 +137,7 @@ function buildSubmenu(parentId, data, parentEl) {
   sub.id = 'context-submenu';
   sub.setAttribute('role', 'menu');
   sub.dataset.submenuFor = parentId;
+  markCheckable(sub, data);
 
   data.forEach(item => {
     if (item === null) {
@@ -131,6 +150,7 @@ function buildSubmenu(parentId, data, parentEl) {
     }
   });
 
+  bindLeafClicks(sub);
   document.body.appendChild(sub);
   positionSubmenu(sub, parentEl);
   return sub;
@@ -140,6 +160,102 @@ function closeSubmenu() {
   openSubEl?.remove();
   openSubEl = null;
   keptOpenId = null;
+}
+
+/* ── keyboard layer ──────────────────────── *
+ * Submenus are separate DOM nodes on <body>, so keyboard state follows
+ * whichever menu node currently owns the highlight (kbMenu / kbIndex).
+ */
+let kbMenu  = null;
+let kbIndex = -1;
+
+function menuItems(node) {
+  if (!node) return [];
+  return [...node.children].filter(el => el.classList.contains('context-menu__item'));
+}
+
+function highlight(node, index) {
+  const items = menuItems(node);
+  if (!items.length) return;
+  kbMenu = node;
+  kbIndex = ((index % items.length) + items.length) % items.length;
+  items.forEach((el, i) => el.classList.toggle('context-menu__item--hot', i === kbIndex));
+}
+
+function hotItem() {
+  return kbIndex < 0 ? null : menuItems(kbMenu)[kbIndex] || null;
+}
+
+// Open (or reuse) the submenu of a parent item, without the click toggle logic.
+function openSubmenuFrom(btn) {
+  const pid  = btn.dataset.parentFor;
+  if (openSubEl && openSubEl.dataset.submenuFor === pid) return openSubEl;
+  openSubEl?.remove();
+  openSubEl = buildSubmenu(pid, JSON.parse(btn.dataset.submenu), btn);
+  keptOpenId = pid;
+  return openSubEl;
+}
+
+function activateItem(btn) {
+  if (!btn || btn.disabled) return;
+  if (btn.dataset.submenu) {
+    highlight(openSubmenuFrom(btn), 0);
+    return;
+  }
+  const fn = registry[btn.dataset.menuId];
+  closeContextMenu();
+  if (fn) fn();
+}
+
+function onMenuKeyDown(e) {
+  const root = document.getElementById('context-menu');
+  if (!root) return;
+  // A submenu that got closed (mouse, hover-leave) hands focus back to the root.
+  if (!kbMenu || !document.contains(kbMenu)) { kbMenu = root; kbIndex = -1; }
+  const items = menuItems(kbMenu);
+  const step = dir => highlight(kbMenu, kbIndex < 0 ? (dir > 0 ? 0 : items.length - 1) : kbIndex + dir);
+
+  switch (e.key) {
+    case 'ArrowDown': step(1); break;
+    case 'ArrowUp':   step(-1); break;
+    case 'Home':      highlight(kbMenu, 0); break;
+    case 'End':       highlight(kbMenu, menuItems(kbMenu).length - 1); break;
+    case 'ArrowRight': {
+      const item = hotItem();
+      if (!item) highlight(kbMenu, 0);
+      else if (item.dataset.submenu) highlight(openSubmenuFrom(item), 0);
+      break;
+    }
+    case 'ArrowLeft': {
+      if (!kbMenu.classList.contains('context-menu--submenu')) return;
+      const pid = kbMenu.dataset.submenuFor;
+      const parentBtn = menuItems(root).find(el => el.dataset.parentFor === pid);
+      closeSubmenu();
+      kbMenu = root;
+      kbIndex = -1;
+      highlight(root, menuItems(root).indexOf(parentBtn));
+      break;
+    }
+    case 'Enter':
+      activateItem(hotItem());
+      break;
+    default:
+      return; // let every other key (Escape included) through untouched
+  }
+  e.preventDefault();
+}
+
+// Leaves live in the root menu and in submenus, so the binding is shared.
+function bindLeafClicks(node) {
+  node.querySelectorAll('.context-menu__item:not(.context-menu__item--parent)')
+  .forEach(li => {
+    li.addEventListener('click', e => {
+      e.stopPropagation();
+      const fn = registry[li.dataset.menuId];
+      if (fn) fn();
+      closeContextMenu();
+    });
+  });
 }
 
 function bindInteractions(menu, items) {
@@ -190,8 +306,9 @@ function bindInteractions(menu, items) {
     // ── leave parent: close if hover-opened ───
     btn.addEventListener('mouseleave', e => {
       const rel = e.relatedTarget;
-      // Moving into the visible submenu → keep it
-      if (rel === openSubEl) return;
+      // Moving into the visible submenu → keep it (the pointer lands on one of
+      // its items, not on the submenu's own box).
+      if (openSubEl && (rel === openSubEl || openSubEl.contains(rel))) return;
       // Moving to another parent → keep it (will be handled by their mouseenter)
       if (rel?.classList?.contains('context-menu__item--parent')) return;
       if (hoverTargetId === pid && keptOpenId !== pid) {
@@ -201,19 +318,11 @@ function bindInteractions(menu, items) {
   });
 
   // ── leaf click: action → close ──────────────
-  menu.querySelectorAll('.context-menu__item:not(.context-menu__item--parent)')
-  .forEach(li => {
-    li.addEventListener('click', e => {
-      e.stopPropagation();
-      const fn = registry[li.dataset.menuId];
-      if (fn) fn();
-      closeContextMenu();
-    });
-  });
+  bindLeafClicks(menu);
 
   // ── while inside the whole menu, keep parent highlight ─
   const onMenuLeave = e => {
-    if (e.relatedTarget === openSubEl) return;
+    if (openSubEl && (e.relatedTarget === openSubEl || openSubEl.contains(e.relatedTarget))) return;
     if (hoverTargetId && keptOpenId !== hoverTargetId) closeSubmenu();
   };
   menu.addEventListener('mouseleave', onMenuLeave);
@@ -221,7 +330,10 @@ function bindInteractions(menu, items) {
   // ── document-level close (any button) ───────
   const docClose = e => {
     const m = document.getElementById('context-menu');
-    if (m && !m.contains(e.target)) closeContextMenu();
+    if (!m) return;
+    // The open submenu is a sibling of the root menu on <body>, not a child of it.
+    if (m.contains(e.target) || (openSubEl && openSubEl.contains(e.target))) return;
+    closeContextMenu();
   };
   document.addEventListener('mousedown', docClose);
 
@@ -233,6 +345,9 @@ function bindInteractions(menu, items) {
   };
   window.addEventListener('keydown', capEsc, { capture: true });
 
+  // ── arrow-key / Enter navigation ────────────
+  window.addEventListener('keydown', onMenuKeyDown);
+
   // ── resize / blur ───────────────────────────
   const onClose = () => closeContextMenu();
   window.addEventListener('resize', onClose);
@@ -240,6 +355,7 @@ function bindInteractions(menu, items) {
   // ── store refs for cleanup ──────────────────
   menu._ctxClose   = docClose;
   menu._ctxEsc     = capEsc;
+  menu._ctxKeys    = onMenuKeyDown;
   menu._ctxResize  = onClose;
   menu._ctxMenuLeave = onMenuLeave;
 }
