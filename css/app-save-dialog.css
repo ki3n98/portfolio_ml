@@ -107,6 +107,7 @@
   background-size: contain;
   background-repeat: no-repeat;
   background-position: center;
+  image-rendering: pixelated;
 }
 
 .save-dialog__filelist {
@@ -150,6 +151,7 @@
   background-size: contain;
   background-repeat: no-repeat;
   background-position: center;
+  image-rendering: pixelated;
 }
 
 .save-dialog__filename-input {

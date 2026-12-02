@@ -329,12 +329,7 @@
   border-bottom: 1px solid var(--w95-white);
 }
 
-/* Start menu / logo: gray bevel button (the XP flag is desaturated so it reads
-   as a period badge instead of the green Luna bubble). */
-.nav__logo-icon,
-.start-menu__avatar img,
-.start-menu__header img,
-.start-menu__avatar { filter: grayscale(1) contrast(1.15); }
+/* Start menu / logo: gray bevel button. */
 .nav__logo-text { color: #000; text-shadow: none; }
 
 .nav__tray {

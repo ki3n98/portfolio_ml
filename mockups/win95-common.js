@@ -120,7 +120,7 @@ export function frame(opts) {
   </div>
 </div>
 <div class="taskbar">
-  <span class="taskbar__start"><img src="${A}/assets/icons/windows-xp.png" alt="" />Start</span>
+  <span class="taskbar__start"><img src="${A}/assets/icons/windows-95.png" alt="" />Start</span>
   <span class="taskbar__item">C:\\Kien Pham</span>
   <span class="taskbar__clock">10:38 PM</span>
 </div>`;

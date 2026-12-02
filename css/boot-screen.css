@@ -36,7 +36,7 @@
 .boot-screen__flag {
   width: 128px;
   height: auto;
-  aspect-ratio: 518 / 457;
+  aspect-ratio: 640 / 553;
   filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.55));
 }
 .boot-screen__wordmark-row {
