@@ -9,5 +9,8 @@
   "devDependencies": {
     "live-server": "^1.2.2",
     "playwright": "^1.62.1"
+  },
+  "dependencies": {
+    "figlet": "^1.13.0"
   }
 }

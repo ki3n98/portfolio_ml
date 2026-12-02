@@ -1,4 +1,4 @@
-// Portfolio Hub shared constants and HTML helpers (used by index.js and menubar.js).
+// Portfolio Hub shared constants and HTML helpers (used by the terminal hub).
 
 import { escapeHtml } from '../../utils.js';
 import { PORTFOLIO_PROJECTS } from '../../data/projects.js';
@@ -10,7 +10,7 @@ export const LINKEDIN = 'https://www.linkedin.com/in/kien-t-pham/';
 export const projects = PORTFOLIO_PROJECTS.filter(p => p.includeInOverview !== false);
 export const isWin = (p) => /best|award/i.test(p.award || '');
 export const awardHtml = (p, tag) => p.award
-  ? `<${tag} class="hub__award${isWin(p) ? ' hub__award--win' : ''}">${isWin(p) ? '🏆 ' : ''}${escapeHtml(p.award)}</${tag}>`
+  ? `<${tag} class="hub__award${isWin(p) ? ' hub__award--win' : ''}">${escapeHtml(p.award)}</${tag}>`
   : '';
 
 export const isExternal = (url) => /^https?:/.test(url);

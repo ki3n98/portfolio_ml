@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>C:\Kien Pham — redesign mockups</title>
+<style>
+  :root { --font-ui: Tahoma, 'Segoe UI', Verdana, sans-serif; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 2rem 1.5rem 4rem; font-family: var(--font-ui);
+    background: #3A6EA5 url('../assets/img/bliss-bg.jpg') center / cover fixed no-repeat;
+    color: #0A246A;
+  }
+  .wrap { max-width: 980px; margin: 0 auto; }
+  h1 { color: #fff; text-shadow: 0 2px 6px rgba(0,0,0,.6); margin: 0 0 .3rem; font-size: 1.7rem; }
+  p.lead { color: #EAF2FF; margin: 0 0 1.6rem; font-size: .9rem; text-shadow: 0 1px 3px rgba(0,0,0,.6); }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1rem; }
+  .c {
+    display: block; text-decoration: none; padding: 1rem 1.1rem 1.1rem;
+    background: linear-gradient(to bottom, #fff, #EEF3FC);
+    border: 1px solid #7DA2CE; border-radius: 5px;
+    box-shadow: 0 4px 14px rgba(0,0,0,.35);
+  }
+  .c:hover { border-color: #245EDC; box-shadow: 0 6px 18px rgba(0,0,0,.45); }
+  .c h2 { margin: 0 0 .2rem; font-size: 1.05rem; }
+  .c .tag { font-size: .7rem; font-weight: 700; color: #316AC5; text-transform: uppercase; letter-spacing: .05em; }
+  .c p { font-size: .8rem; line-height: 1.45; color: #333; margin: .5rem 0 0; }
+  .c ul { margin: .6rem 0 0; padding-left: 1.1rem; font-size: .76rem; color: #444; line-height: 1.5; }
+  h2.sub { color: #fff; text-shadow: 0 2px 6px rgba(0,0,0,.6); margin: 1.8rem 0 .8rem; font-size: 1.15rem; }
+  .note { margin-top: 1.4rem; font-size: .76rem; color: #EAF2FF; text-shadow: 0 1px 3px rgba(0,0,0,.6); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>C:\Kien Pham — seven redesigns</h1>
+  <p class="lead">Same real data from js/data/*. Same bio-first order with Experience compressed everywhere. One terminal direction, four in a Windows 95 aesthetic, three in the XP chrome you have now.</p>
+  <div class="cards">
+    <a class="c" href="terminal-hub.html">
+      <span class="tag">terminal &middot; T</span>
+      <h2>Amber CRT terminal <b>(chosen direction)</b></h2>
+      <p>The whole window becomes a working DOS-style terminal: the landing page is the scrollback and the prompt at the bottom really runs.</p>
+      <ul>
+        <li>Real command line: <code>dir</code>, <code>open 3</code>, <code>whoami</code>, <code>skills</code>, <code>color green</code> — with history (↑/↓), Tab completion, and DOS-flavoured error text</li>
+        <li>Everything clickable is also typable, so it works for people who never touch the keyboard</li>
+        <li><code>fonts</code> re-renders the FIGlet banner live; <code>color</code> swaps amber / green / white phosphor</li>
+      </ul>
+    </a>
+    <a class="c" href="win95-a-rainbow.html">
+      <span class="tag">95 &middot; A</span>
+      <h2>Gray bevel + rainbow bar</h2>
+      <p>The 95 aesthetic as a design language rather than a replica: gray bevels, group boxes, one rainbow bar doing all the decoration.</p>
+      <ul>
+        <li>Highest readability of the six &mdash; big name, roomy type, honest hierarchy</li>
+        <li>Beveled project tiles with property rows and chunky 95 buttons as CTAs</li>
+        <li>Mostly monochrome, so the rainbow and the gold award badges stand out</li>
+      </ul>
+    </a>
+    <a class="c" href="win95-b-3d.html">
+      <span class="tag">95 &middot; B</span>
+      <h2>3D Showtime</h2>
+      <p>Plus! 95 Eye Candy: extruded 3D project titles on a dithered navy field, demo filmstrip, scrolling status ticker.</p>
+      <ul>
+        <li>The loud one &mdash; the project name is drawn as a 3D object that swaps as you browse</li>
+        <li>Yellow/cyan badge blocks, green buttons, a marquee of your real metrics</li>
+        <li>Maximum personality; the most nostalgic-risk for a recruiter audience</li>
+      </ul>
+    </a>
+    <a class="c" href="win95-c-dialog.html">
+      <span class="tag">95 &middot; C</span>
+      <h2>Tabbed Properties dialog</h2>
+      <p>Projects open as a real <b>Properties</b> dialog: General / Benchmarks / Stack tabs, group boxes, checkboxes, striped meters.</p>
+      <ul>
+        <li>The left list drives the dialog; navy selection row like a real 95 list view</li>
+        <li>Benchmarks tab renders your measured numbers as progress bars (recall, coverage, latency)</li>
+        <li>Least flashy, most &quot;working person&apos;s tool&quot;</li>
+      </ul>
+    </a>
+    <a class="c" href="win95-d-ascii.html">
+      <span class="tag">95 &middot; D</span>
+      <h2>ASCII art + text animations</h2>
+      <p>Windows 95 body with a DOS voice: your name as a green ANSI banner that scrambles itself into place, project titles as FIGlet banners, an ASCII marquee, and an opt-in bouncing-text screensaver.</p>
+      <ul>
+        <li>Banners come from real <b>FIGlet</b> fonts (ANSI Shadow, Slant, Small) &mdash; hand-authored glyph tables, so dynamic titles look as good as static ones</li>
+        <li>Titles ASCII-Marquee-scramble into place as you scroll</li>
+        <li>Respects <code>prefers-reduced-motion</code>; the screensaver is opt-in, never auto</li>
+      </ul>
+    </a>
+    <a class="c" href="figlet-fonts.html">
+      <span class="tag">tool</span>
+      <h2>Banner font picker</h2>
+      <p>Twenty FIGlet fonts rendered side by side on your own text, with row &times; column counts so you can see what fits.</p>
+      <ul><li>Pick one for the name banner, one for project titles, one for the marquee</li>
+      <li>Edit both sample fields to test your longest title against the width</li></ul>
+    </a>
+  </div>
+
+  <h2 class="sub">Windows XP chrome (what you have today)</h2>
+  <div class="cards">
+    <a class="c" href="variant-a-tiles.html">
+      <span class="tag">Option A</span>
+      <h2>Luna Native · Explorer Tiles</h2>
+      <p>Stays 100% Windows XP. Nothing invented — it borrows XP's own visual vocabulary and uses it harder.</p>
+      <ul>
+        <li>Luna blue hero band, white name, medal badges instead of the 🏆/📄 emoji (which render as empty boxes today)</li>
+        <li>Projects in Explorer <b>Tiles view</b>: thumbnail + real property rows (Type / Role / Modified)</li>
+        <li>Hover any thumbnail to play the demo</li>
+        <li>Lightest diff, zero risk to the desktop illusion</li>
+      </ul>
+    </a>
+    <a class="c" href="variant-b-carousel.html">
+      <span class="tag">Option B</span>
+      <h2>Media Center · Featured carousel</h2>
+      <p>The eye-catching one. Dark cinematic content area, period-honest to Windows XP Media Center Edition 2005.</p>
+      <ul>
+        <li>Full-width featured project video with overlay title, award and CTAs; filmstrip + ←/→ keys</li>
+        <li>Glowing gold/blue proof pills, silver section ribbons, scanline texture</li>
+        <li>All projects grid below, then Experience and Skills</li>
+        <li>Biggest tonal shift — needs a dark pass on the project detail page too</li>
+      </ul>
+    </a>
+    <a class="c" href="variant-c-split.html">
+      <span class="tag">Option C</span>
+      <h2>Split · Live preview pane</h2>
+      <p>The most Explorer-native interaction: a master list with a pinned, live-previewing detail pane.</p>
+      <ul>
+        <li>Project list on the left, sticky preview on the right that autoplays on hover and pins on click</li>
+        <li>Property sheet (Type / Stack / Size) like a real file's Properties</li>
+        <li>Everything stays above the fold — no navigation, no carousel timing</li>
+        <li>Least flashy at rest, most satisfying to use</li>
+      </ul>
+    </a>
+  </div>
+  <p class="note">Open them over HTTP (the dev server already serves this folder): http://localhost:8000/mockups/ — ES modules won't load from file://. These are throwaway harness files; picking one means porting it into css/portfolio-hub.css + js/apps/portfolio-hub/.</p>
+</div>
+</body>
+</html>

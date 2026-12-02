@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Mockup 95-C · Tabbed dialog — C:\Kien Pham</title>
+<link rel="stylesheet" href="win95-chrome.css" />
+<style>
+/* ===== 95-C "Tabbed dialog": projects as Property sheets, the 95 control set ===== */
+.rainbow { display: flex; height: 6px; border: 1px solid var(--w95-shadow); }
+.rainbow i { display: block; height: 100%; }
+
+.hero { padding-bottom: 8px; }
+.hero__top { display: flex; gap: 12px; align-items: flex-start; }
+.hero__pic { width: 68px; height: 68px; object-fit: cover; background: #fff; flex-shrink: 0;
+  border: 1px solid; border-color: var(--w95-shadow) var(--w95-white) var(--w95-white) var(--w95-shadow); }
+.hero .h-name { font-size: 26px; }
+.hero__strip { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
+.hero__strip .rainbow { flex: 1 1 auto; }
+
+.grp { margin: 16px 0 0; padding: 12px; border: 2px groove var(--w95-face); }
+.grp__legend { float: left; margin: 0 0 0 6px; padding: 0 6px; background: #fff; font-size: 13px; font-weight: 700; }
+.grp::after { content: ''; display: block; clear: both; }
+
+.job { display: flex; gap: .7rem; padding: 7px; border: 1px solid transparent; }
+.job:hover { background: #EDEDED; border: 1px dotted #A0A0A0; }
+.job img.ico { width: 26px; height: 26px; image-rendering: pixelated; flex-shrink: 0; }
+.job__top { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; flex-wrap: wrap; }
+.job__org { margin: 0; font-size: 13px; }
+.job__role { margin: 2px 0 4px; font-size: 11.5px; font-weight: 700; color: var(--w95-title-1); }
+.job__dates { font-size: 11px; color: #555; }
+.job__line { margin: 0; font-size: 11.5px; line-height: 1.5; color: #222; }
+.job__more summary { font-size: 11px; color: var(--w95-link); cursor: pointer; }
+.job__more ul { margin: 5px 0 0; padding-left: 18px; font-size: 11.5px; line-height: 1.5; }
+
+/* master list, styled like a 95 list view */
+.split { display: flex; gap: 10px; align-items: flex-start; }
+.list { flex: 0 0 40%; min-width: 0; background: #fff; padding: 2px;
+  border: 1px solid; border-color: var(--w95-shadow) var(--w95-white) var(--w95-white) var(--w95-shadow);
+  box-shadow: inset 1px 1px 0 var(--w95-dark); }
+.row {
+  display: flex; align-items: center; gap: 8px; width: 100%; padding: 4px 6px; text-align: left; cursor: pointer;
+  font: 11.5px var(--w95-font); background: none; border: 0;
+}
+.row:hover { background: #E8E8E8; }
+.row[aria-current="true"] { background: var(--w95-selection); color: #fff; }
+.row[aria-current="true"] .row__t { color: #fff; }
+.row[aria-current="true"] .row__s { color: #C0C0FF; }
+.row img.thumb { width: 48px; height: 27px; object-fit: cover; background: #000; border: 1px solid #808080; flex-shrink: 0; }
+.row__t { display: block; font-weight: 700; color: #000; }
+.row__s { display: block; font-size: 10.5px; color: #666; }
+.row__pin { margin-left: auto; font-size: 10px; opacity: .7; }
+
+/* the property sheet */
+.sheet { flex: 1 1 60%; min-width: 0; position: sticky; top: 0; background: var(--w95-face);
+  border: 1px solid; border-color: var(--w95-white) var(--w95-dark) var(--w95-dark) var(--w95-white);
+  box-shadow: inset 1px 1px 0 var(--w95-light), inset -1px -1px 0 var(--w95-shadow), 3px 3px 0 rgba(0,0,0,.25); }
+.sheet__bar {
+  display: flex; align-items: center; justify-content: space-between; padding: 3px 5px;
+  color: #fff; font-weight: 700; font-size: 11.5px;
+  background: linear-gradient(to right, var(--w95-title-1), var(--w95-title-2));
+}
+.tabs { display: flex; gap: 2px; padding: 6px 6px 0; }
+.tab {
+  font: 11px var(--w95-font); padding: 3px 10px 4px; cursor: pointer; background: #C0C0C0;
+  border: 1px solid; border-color: var(--w95-white) var(--w95-shadow) transparent var(--w95-white);
+  border-radius: 3px 3px 0 0; position: relative; top: 1px;
+}
+.tab[aria-selected="true"] { font-weight: 700; top: 0; padding-bottom: 6px; background: #C0C0C0;
+  border-bottom: 1px solid #C0C0C0; }
+.tabpage { margin: 0 6px 6px; padding: 10px; background: var(--w95-face);
+  border: 1px solid; border-color: var(--w95-white) var(--w95-dark) var(--w95-dark) var(--w95-white); }
+.tabpage[hidden] { display: none; }
+
+.fs { margin: 0 0 10px; padding: 8px 10px 10px; border: 2px groove var(--w95-face); }
+.fs__legend { float: left; margin: 0 0 0 5px; padding: 0 5px; font-size: 11px; font-weight: 700; }
+.fs::after { content: ''; display: block; clear: both; }
+.fs .vidwrap { display: block; aspect-ratio: 16/9; max-height: 30vh; overflow: hidden; }
+.fs .vidbox { height: 100%; border: 0; box-shadow: none; }
+.kv { font-size: 11px; clear: both; padding-top: 2px; }
+.kv div { display: flex; gap: 8px; padding: 2px 0; border-bottom: 1px dotted #A0A0A0; }
+.kv .k { flex: 0 0 74px; color: #555; }
+
+/* 95 meters for the benchmark tab */
+.meter { margin: 0 0 7px; }
+.meter__label { display: flex; justify-content: space-between; font-size: 11px; margin-bottom: 2px; }
+.meter__track { position: relative; height: 16px; padding: 2px; background: #fff; overflow: hidden;
+  border: 1px solid; border-color: var(--w95-shadow) var(--w95-white) var(--w95-white) var(--w95-shadow); }
+.meter__fill { position: absolute; left: 2px; top: 2px; bottom: 2px; display: flex; gap: 2px; }
+.meter__fill i { width: 8px; background: var(--w95-title-1); }
+
+.check { display: flex; align-items: center; gap: 6px; font-size: 11.5px; padding: 2px 0; }
+.check .box { width: 12px; height: 12px; background: #fff; display: grid; place-items: center; font-size: 10px;
+  border: 1px solid; border-color: var(--w95-shadow) var(--w95-white) var(--w95-white) var(--w95-shadow); }
+
+.btnrow { display: flex; gap: 8px; padding: 0 6px 10px; }
+.btn95 {
+  font: 11px var(--w95-font); padding: 4px 14px; cursor: pointer; background: var(--w95-face);
+  border: 1px solid; border-color: var(--w95-white) var(--w95-dark) var(--w95-dark) var(--w95-white);
+  box-shadow: inset 1px 1px 0 var(--w95-light), inset -1px -1px 0 var(--w95-shadow);
+}
+.btn95--default { font-weight: 700; outline: 1px dotted #000; outline-offset: -4px; }
+
+.sk-group { display: flex; gap: 10px; align-items: baseline; margin-bottom: 6px; }
+.sk-name { flex: 0 0 126px; font-size: 11px; font-weight: 700; color: #555; }
+.sk { display: inline-flex; align-items: center; gap: 4px; background: #fff; }
+.sk img { width: 13px; height: 13px; }
+
+@media (max-width: 1000px) { .split { flex-direction: column; } .sheet { position: static; } }
+@media (max-width: 900px) { .pane { display: none; } }
+</style>
+</head>
+<body>
+<script type="module">
+import { mount, projects, experience, skillRow, vid, esc } from './win95-common.js';
+import { PROJECT_DETAILS } from '../js/data/project-details.js';
+
+const hero = `
+<header class="hero">
+  <div class="hero__top">
+    <img class="hero__pic" src="../assets/img/emi.jpg" alt="Kien Pham" />
+    <div>
+      <h1 class="h-name">Kien Pham</h1>
+      <p class="h-role">Data Scientist &middot; NLP &amp; Computer Vision &middot; Southern California</p>
+      <p class="h-bio">I build machine learning systems that survive contact with production &mdash; benchmarked, explainable, shipped. Available full-time January 2027.</p>
+      <div class="chips" style="margin-top:6px">
+        <span class="medal">4 awards &middot; 2&times; Best Overall</span>
+        <span class="medal">Published paper &middot; CSU CS Conf. 2026</span>
+        <span class="chip">B.S. CS, CSULB &middot; Dec 2026</span>
+      </div>
+    </div>
+  </div>
+</header>`;
+
+const exp = `
+<section class="grp"><span class="grp__legend">Experience</span>
+  ${experience.map(e => `<article class="job">
+    <img class="ico" src="../${e.icon.replace(/^\.\.\//, '')}" alt="" />
+    <div style="min-width:0">
+      <div class="job__top"><h3 class="job__org">${esc(e.org)}</h3><span class="job__dates">${esc(e.dates)}</span></div>
+      <p class="job__role">${esc(e.role)}</p>
+      <p class="job__line">${e.context || String(e.bullets[0]).replace(/<[^>]+>/g, '')}</p>
+      <details class="job__more"><summary>${e.bullets.length} results &#9662;</summary>
+        <ul>${e.bullets.slice(0, 4).map(b => `<li>${b}</li>`).join('')}</ul></details>
+      <div class="chips">${e.tags.slice(0, 5).map(t => `<span class="chip">${esc(t)}</span>`).join('')}</div>
+    </div></article>`).join('')}
+</section>`;
+
+const rows = projects.map((p, i) => `
+  <button class="row" data-row="${i}" ${i ? '' : 'aria-current="true"'}>
+    ${p.mediaSrc ? `<img class="thumb" src="../${p.mediaSrc}" alt="" />` : '<span class="thumb"></span>'}
+    <span style="min-width:0"><span class="row__t">${esc(p.title)}</span><span class="row__s">${esc(p.tags.slice(0, 3).join(' \u00b7 '))}</span></span>
+    <span class="row__pin">${p.award ? '\u2605' : ''}</span>
+  </button>`).join('');
+
+const sheet = `
+<section class="grp"><span class="grp__legend">Projects \u2014 properties</span>
+  <div class="split">
+    <div class="list">${rows}</div>
+    <div class="sheet">
+      <div class="sheet__bar"><span data-title>Properties</span><span>&#10005;</span></div>
+      <div class="tabs" role="tablist">
+        <button class="tab" role="tab" data-tab="0" aria-selected="true">General</button>
+        <button class="tab" role="tab" data-tab="1" aria-selected="false">Benchmarks</button>
+        <button class="tab" role="tab" data-tab="2" aria-selected="false">Stack</button>
+      </div>
+      <div class="tabpage" data-page="0"></div>
+      <div class="tabpage" data-page="1" hidden></div>
+      <div class="tabpage" data-page="2" hidden></div>
+      <div class="btnrow">
+        <button class="btn95 btn95--default" data-open>Open</button>
+        <button class="btn95" data-close>Cancel</button>
+      </div>
+    </div>
+  </div>
+</section>`;
+
+const skills = `
+<section class="grp"><span class="grp__legend">Skills</span>
+  <div style="display:flex;flex-wrap:wrap;gap:0 28px">${skillRow()}</div>
+</section>`;
+
+mount('95 C \u00b7 Tabbed dialog', hero + exp + sheet + skills, {
+  flavour: 'dialog',
+  status: `${projects.length} objects selected \u00b7 File | Properties`,
+  paneExtra: `<div class="pane__details"><p class="pane__details-title">System summary</p>
+    <p class="pane__details-desc">4 projects, 2 positions, 1 paper.<br/>Full-time availability: Jan 2027.</p></div>`,
+});
+
+const pages = [...document.querySelectorAll('[data-page]')];
+const tabs = [...document.querySelectorAll('[data-tab]')];
+const rowsEl = [...document.querySelectorAll('[data-row]')];
+const BENCH = {
+  'Shape & Sign': [['Live judging accuracy', 93, '93%'], ['Modes routed', 100, '5 / 5']],
+  '911 Operator Assistance': [['Transcription \u2192 map latency', 80, '&lt; 3 s'], ['Fields extracted', 100, 'fixed schema']],
+  'VeriFace': [['Test coverage', 84, '160+ pytest'], ['Repo contribution', 46, '84 / 182 commits']],
+  'DocGenix': ['Critic revision rounds', 66, 'up to 2'],
+};
+
+function selectTab(n) { tabs.forEach((t, i) => { t.setAttribute('aria-selected', String(i === n)); pages[i].hidden = i !== n; }); }
+
+function paint(i) {
+  const p = projects[i];
+  const d = PROJECT_DETAILS[p.title];
+  document.querySelector('[data-title]').textContent = `${p.title} \u2014 Properties`;
+  pages[0].innerHTML = `<div class="fs"><span class="fs__legend">Content</span><span class="vidwrap">${vid(p, '', 'autoplay muted loop playsinline')}</span></div>
+    <div class="fs"><span class="fs__legend">General</span>
+      <div class="kv">
+        <div><span class="k">Type:</span><span>Machine Learning project</span></div>
+        <div><span class="k">Role:</span><span>${esc(p.role || 'Sole author')}</span></div>
+        ${p.award ? `<div><span class="k">Award:</span><span>${esc(p.award)}</span></div>` : ''}
+        <div><span class="k">Location:</span><span>${esc(p.link)}</span></div>
+      </div>
+      <p style="margin:7px 0 0;font-size:11.5px;line-height:1.5">${esc(p.desc)}</p>
+    </div>`;
+  const b = BENCH[p.title];
+  pages[1].innerHTML = `<div class="fs"><span class="fs__legend">Measured results</span>` +
+    (Array.isArray(b) && Array.isArray(b[0])
+      ? b.map(([label, pct, txt]) => `<div class="meter"><div class="meter__label"><span>${label}</span><span>${txt}</span></div>
+          <div class="meter__track"><span class="meter__fill" style="width:${pct}%">${'<i></i>'.repeat(12)}</span></div></div>`).join('')
+      : `<p style="font-size:11.5px;margin:0">Demo video in the thumbnails above; the write-up covers the protocol.</p>`) +
+    `</div>` + (d && d.why ? `<div class="fs"><span class="fs__legend">Design decisions</span>
+        ${d.why.slice(0, 3).map(w => `<div class="check"><span class="box">\u2713</span>${esc(w)}</div>`).join('')}</div>` : '');
+  pages[2].innerHTML = `<div class="fs"><span class="fs__legend">Technology used</span>
+      ${p.tags.map(t => `<div class="check"><span class="box">\u2713</span>${esc(t)}</div>`).join('')}</div>`;
+  document.querySelector('[data-open]').outerHTML = `<a class="btn95 btn95--default" href="${esc(p.link)}" data-open>Open</a>`;
+  pages.forEach((pg, n) => { pg.hidden = n !== 0; });
+  tabs.forEach((t, n) => t.setAttribute('aria-selected', String(n === 0)));
+  pages[0].querySelector('video')?.play().catch(() => {});
+  rowsEl.forEach((r, n) => r.setAttribute('aria-current', String(n === i)));
+}
+
+rowsEl.forEach((r, i) => r.addEventListener('click', () => paint(i)));
+tabs.forEach((t, i) => t.addEventListener('click', () => selectTab(i)));
+paint(0);
+</script>
+</body>
+</html>

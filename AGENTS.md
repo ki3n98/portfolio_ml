@@ -46,8 +46,11 @@ Load only the files for the feature you're changing. Window markup for every fea
 | Calculator | `js/apps/calculator.js` | `css/app-calculator.css` |
 | Paint | `js/apps/paint/` (see its `README.md`) | `css/app-paint.css` |
 | Gradient Descent viz | `js/apps/gradient-descent/` (see its `README.md`) | `css/gradient-descent.css`, `css/gradient-descent-overview.css` |
-| Portfolio Hub (`C:\Kien Pham`) | `js/apps/portfolio-hub/` (`index.js`, `menubar.js`, `shared.js`) | `css/portfolio-hub.css`, `css/portfolio-hub-detail.css` |
+| Portfolio Hub (`C:\Kien Pham`) | `js/apps/portfolio-hub/` (`index.js`, `terminal.js`, `shared.js`) | `css/terminal-hub.css` |
+| ASCII/FIGlet banners + text animations | `js/lib/ascii.js` (`textAny`, `scrambleBanner`, `typewriter`, `progress`) | `css/terminal-hub.css` (`.term__banner`, `.term__bootline`) |
+| Win95 theme layer (whole desktop) | — | `css/win95-theme.css` (**must stay last**; re-points `--xp-*` tokens) |
 | Content: projects / experience / skills | `js/data/projects.js`, `js/data/experience.js`, `js/data/skills.js` | — |
+| Theme swap XP ↔ 95 | swap which of `win95-theme.css` `index.html` links last (hub is always terminal-styled) | — |
 | Mobile/tablet breakpoints | — | `css/responsive.css` (+ per-file `@media` blocks) |
 
 ## Code Conventions
@@ -56,6 +59,8 @@ Load only the files for the feature you're changing. Window markup for every fea
 - **Shared mutable state lives in a `state.js` object `S`** (Paint, Gradient Descent). ES module imports are read-only, so use `S.activeTool = 'brush'`, never a module-level `let` that another file needs to reassign.
 - **No circular imports.** Dependencies flow `utils/data → desktop → apps`. Explorer never imports Notepad/Paint; they import Explorer.
 - **Use `escapeHtml` from `js/utils.js`** for any text interpolated into HTML; don't redefine it.
+- **The Win95 look is a token swap.** `css/win95-theme.css` redefines the `--xp-*` custom properties from `css/base.css` and is linked last in `index.html`; component files keep reading `var(--xp-*)`. New chrome CSS should use those tokens, not hard-coded Luna hexes, or it will not follow the theme.
+- **FIGlet needs the import map in `index.html`.** Browsers cannot resolve the bare `figlet` specifier and there is no bundler; fonts are lazy-loaded per name (`"ANSI Shadow"` = `node_modules/figlet/importable-fonts/ANSI Shadow.js`).
 - **CSS stays flat in `css/`.** JS sets `--icon-url: url('../assets/...')`, so moving a stylesheet into a subfolder can break icon paths. `index.html` link order is the cascade order: add new files in the right spot.
 - The site must be served over HTTP (`npm run dev`). ES modules don't load from `file://`.
 

@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>FIGlet font picker — pick the banner lettering</title>
+<script type="importmap">{"imports":{
+  "figlet": "../node_modules/figlet/dist/figlet.mjs",
+  "figlet/importable-fonts/": "../node_modules/figlet/importable-fonts/"
+}}</script>
+<style>
+  body { margin: 0; padding: 1rem 1.2rem 3rem; background: #008080; font: 12px Tahoma, sans-serif; }
+  h1 { color: #fff; text-shadow: 0 2px 4px rgba(0,0,0,.6); margin: 0 0 .2rem; }
+  p.hint { color: #E4FFF8; margin: 0 0 1rem; }
+  label { color: #fff; }
+  input[type=text] { font: 13px "Courier New", monospace; padding: .3rem .5rem; border: 2px inset #dfdfdf; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(420px, 1fr)); gap: 10px; }
+  .card { background: #C0C0C0; border: 2px outset #dfdfdf; padding: 6px 8px 8px; }
+  .card h2 { margin: 0 0 4px; font-size: 12px; display: flex; justify-content: space-between; }
+  .card h2 span { color: #404040; font-weight: 400; }
+  .card pre { margin: 0; background: #000; color: #33FF33; padding: 6px 8px; overflow-x: auto;
+    font: 10px/1.05 "Courier New", monospace; white-space: pre; }
+  .card.alt pre { background: #fff; color: #000080; }
+  .card.alt { background: #fff; }
+</style>
+</head>
+<body>
+<h1>Banner lettering — FIGlet fonts</h1>
+<p class="hint">Real FIGlet glyph tables (335 installed, 20 sensible ones shown). Edit the sample text; pick one for the <b>name banner</b>, one for <b>project titles</b>, one for the <b>marquee</b>.</p>
+<label>Sample text <input type="text" id="txt" value="KIEN PHAM" /></label>
+&nbsp;<label>alt <input type="text" id="txt2" value="Shape &amp; Sign" /></label>
+<div class="grid" id="grid"></div>
+<script type="module">
+import { figletReady as FL, FONT_NAMES, trimBanner } from './ascii.js';
+const grid = document.getElementById('grid');
+let i = 0;
+const cards = FONT_NAMES.map(name => {
+  const el = document.createElement('div');
+  el.className = 'card' + (i++ % 2 ? ' alt' : '');
+  el.innerHTML = `<h2>${name}<span></span></h2><pre data-a>loading…</pre><pre data-b style="margin-top:4px"></pre>`;
+  grid.appendChild(el);
+  return { name, el };
+});
+async function render(a, b) {
+  for (const c of cards) {
+    try {
+      const A = trimBanner(await FL.text(a || ' ', c.name));
+      const B = trimBanner(await FL.text(b || ' ', c.name));
+      c.el.querySelector('[data-a]').textContent = A;
+      c.el.querySelector('[data-b]').textContent = B;
+      const lines = A.split('\n');
+      c.el.querySelector('h2 span').textContent = `${lines.length} rows × ${Math.max(...lines.map(l => l.length))} cols`;
+    } catch (e) { c.el.querySelector('[data-a]').textContent = 'error: ' + e.message; }
+  }
+}
+const go = () => render(document.getElementById('txt').value, document.getElementById('txt2').value);
+document.getElementById('txt').oninput = go;
+document.getElementById('txt2').oninput = go;
+go();
+</script>
+</body>
+</html>

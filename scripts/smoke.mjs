@@ -787,102 +787,36 @@ try {
   check(await page.evaluate(() => document.getElementById('gd-overview-cta').classList.contains('active')), 'GD CTA bar not active after scroll to end');
   await close('projects');
 
-  // Portfolio hub: landing address bar, project detail page, Back/Forward history.
+  // Portfolio hub: the terminal (C:\Kien Pham).
   await open('portfolio');
-  const HUB_PATH = 'C:\\Kien Pham';
-  const hubAddr = async () => (await page.textContent('#window-portfolio [data-hub-address-text]')).trim();
-  check(await hubAddr() === HUB_PATH, `hub landing address shows "${await hubAddr()}"`);
-  check(await page.isDisabled('#window-portfolio [data-hub-back]'), 'hub Back is disabled at the landing page');
-  const hasProj = await page.evaluate(() => !!document.querySelector('[data-proj-open]'));
-  check(hasProj, 'hub has no project tiles');
-  if (hasProj) {
-    await click('[data-proj-open]');
-    await page.waitForTimeout(300);
-    check((await hubAddr()).startsWith(`${HUB_PATH}\\Projects\\`), `hub project detail address shows "${await hubAddr()}"`);
-    await page.screenshot({ path: join(OUT, '21-hub-detail.png'), animations: 'disabled' });
-    check(await page.evaluate(() => !document.querySelector('[data-hub-back-to-grid]') && !document.getElementById('hub-detail')), 'removed hub back button / legacy detail panel is still in the DOM');
-    // The address-bar panel Back button returns to the landing page and enters history.
-    await click('#window-portfolio [data-hub-back]');
-    await page.waitForTimeout(300);
-    check(await hubAddr() === HUB_PATH, `hub address after closing detail shows "${await hubAddr()}"`);
-    check(await page.evaluate(() => document.getElementById('hub-project-page').hidden), 'hub panel Back did not close the hub project page');
-    check(await page.isDisabled('#window-portfolio [data-hub-back]'), 'hub Back is disabled after closing the project page');
-    // Open the project page again and test Back/Forward
-    await click('[data-proj-open]');
-    await page.waitForTimeout(300);
-    check((await hubAddr()).startsWith(`${HUB_PATH}\\Projects\\`), `hub Back did not reopen a detail (address "${await hubAddr()}")`);
-    check(await page.evaluate(() => !document.getElementById('hub-project-page').hidden), 'hub Back did not reopen the project page');
-    await page.keyboard.press('Escape');
-    check(await page.evaluate(() => document.getElementById('hub-project-page').hidden), 'Escape did not close the hub project page');
-    check(await isOpen('portfolio'), 'Escape on hub project page also closed the window');
-    // Escape enters history, so hub Back must stay enabled and re-open the escaped page.
-    check(!(await page.isDisabled('#window-portfolio [data-hub-back]')), 'hub Back is disabled after closing a project page with Escape');
-    await click('#window-portfolio [data-hub-back]');
-    await page.waitForTimeout(300);
-    check(await page.evaluate(() => !document.getElementById('hub-project-page').hidden), 'hub Back did not reopen the project page after Escape');
-    check((await hubAddr()).startsWith(`${HUB_PATH}\\Projects\\`), `hub Back after Escape shows address "${await hubAddr()}"`);
-    // Back once more so the run is back on the landing view and later steps are unaffected.
-    await click('#window-portfolio [data-hub-back]');
-    await page.waitForTimeout(300);
-    check(await page.evaluate(() => document.getElementById('hub-project-page').hidden), 'hub Back did not return to the landing view after Escape');
-    check(await hubAddr() === HUB_PATH, `hub address after returning from the Escape sequence shows "${await hubAddr()}"`);
-  }
-  // Hub menu bar: open a menu, Escape closes the menu but not the window.
-  await click('[data-hub-menu="View"]');
-  check(await page.evaluate(() => document.querySelector('[data-hub-dropdown="View"]').classList.contains('open')), 'hub View menu did not open');
-  await page.keyboard.press('Escape');
-  check(await page.evaluate(() => !document.querySelector('[data-hub-dropdown="View"]').classList.contains('open')), 'Escape did not close the hub menu');
-  check(await isOpen('portfolio'), 'Escape on hub menu also closed the window');
-  await click('[data-hub-action="toggle-sidebar"]');
-  check(await page.evaluate(() => document.querySelector('#window-portfolio .hub').classList.contains('hub--no-sidebar')), 'hub Task Pane toggle failed');
-  await click('[data-hub-action="toggle-sidebar"]');
-
-  // New detail sections: every project's detail page must render all four (stats removed).
-  const SECTION_IDS = ['architecture', 'built', 'why', 'lessons'];
-  for (let i = 0; i < 4; i++) {
-    await click(`[data-proj-open="${i}"]`);
-    await page.waitForTimeout(300);
-    check(await page.evaluate(() => !document.getElementById('hub-project-page').hidden),
-      `project ${i}: detail page did not open`);
-    for (const sec of SECTION_IDS) {
-      check(await page.evaluate(s => !!document.querySelector(`#hub-project-page [data-proj-section="${s}"]`), sec),
-        `project ${i}: detail page missing section "${sec}"`);
-    }
-    const flowSteps = await page.evaluate(() =>
-      document.querySelectorAll('#hub-project-page [data-proj-section="architecture"] .hub__project-flow li').length);
-    check(flowSteps >= 3, `project ${i}: architecture flow has only ${flowSteps} steps`);
-    if (i === 0) {
-      // Capture the new sections for the visual baseline (they sit below the fold).
-      await page.evaluate(() => { document.getElementById('hub-project-page').scrollTop = 700; });
-      await page.waitForTimeout(200);
-      await page.screenshot({ path: join(OUT, '21-hub-detail-scrolled.png'), animations: 'disabled' });
-      await page.evaluate(() => { document.getElementById('hub-project-page').scrollTop = 0; });
-    }
-    await click('#window-portfolio [data-hub-back]');
-    await page.waitForTimeout(300);
-  }
-  check(await page.evaluate(() => document.getElementById('hub-project-page').hidden),
-    'section checks left the hub project page open');
-  check((await hubAddr()) === HUB_PATH, `section checks left hub address at "${await hubAddr()}"`);
-
-  // Minimize then restore from the taskbar: the hub must re-open at its history
-  // position (project page visible), not reset to the landing page.
-  await click('[data-proj-open]');
-  await page.waitForTimeout(300);
-  check(await page.evaluate(() => !document.getElementById('hub-project-page').hidden), 'hub project page did not open before minimize/restore');
+  await page.waitForTimeout(1500); // let the boot sequence paint
+  check(await page.evaluate(() => !!document.querySelector('#term-screen .item')), 'hub terminal shows no project tiles');
+  check(await page.evaluate(() => !!document.querySelector('#term-banner')?.textContent?.trim()), 'hub terminal banner never rendered');
+  const typeCmd = async (cmd) => {
+    await page.fill('#term-cmd', cmd);
+    await page.keyboard.press('Enter');
+    await page.waitForTimeout(500);
+  };
+  await typeCmd('help');
+  check(await page.evaluate(() => document.getElementById('term-screen').textContent.includes('whoami')), 'terminal `help` printed no commands');
+  await typeCmd('dir');
+  check(await page.evaluate(() => document.getElementById('term-screen').textContent.includes('resume.pdf')), 'terminal `dir` did not list resume.pdf');
+  await typeCmd('color green');
+  check(await page.evaluate(() => document.getElementById('term').dataset.ph === 'green'), 'terminal `color green` did not re-tint the window');
+  await typeCmd('color amber');
+  check(await page.evaluate(() => document.getElementById('term').dataset.ph === 'amber'), 'terminal `color amber` did not restore the phosphor');
+  // click-to-open: the project tile title runs `open`
+  await page.evaluate(() => document.querySelector('#term-screen .item__title').click());
+  await page.waitForTimeout(800);
+  check(await page.evaluate(() => document.getElementById('term-screen').textContent.includes('ARCHITECTURE')), 'clicking a project title did not open the detail pane');
+  await page.screenshot({ path: join(OUT, '21-hub-terminal.png'), animations: 'disabled' });
+  // Minimize then restore from the taskbar.
   await click('#window-portfolio [data-minimize]');
   await page.waitForTimeout(250);
   check(!(await isOpen('portfolio')), 'hub window did not minimize');
   await click('#nav-windows .taskbar-btn[data-window="portfolio"]');
   await page.waitForTimeout(300);
   check(await isOpen('portfolio'), 'taskbar button did not restore the minimized hub window');
-  check(await page.evaluate(() => !document.getElementById('hub-project-page').hidden), 'hub project page lost after minimize/restore (history position not re-applied)');
-  check((await hubAddr()).startsWith(`${HUB_PATH}\\Projects\\`), `hub address after restore shows "${await hubAddr()}"`);
-  // Back to the landing page so the final screenshots match the baseline.
-  await click('#window-portfolio [data-hub-back]');
-  await page.waitForTimeout(300);
-  check(await page.evaluate(() => document.getElementById('hub-project-page').hidden), 'hub project page still open before 22-mobile.png (mobile baseline expects the landing view)');
-  check(await hubAddr() === HUB_PATH, `hub address before 22-mobile.png shows "${await hubAddr()}" (mobile baseline expects the landing view)`);
 
   // Mobile width renders without errors.
   await page.setViewportSize({ width: 375, height: 800 });

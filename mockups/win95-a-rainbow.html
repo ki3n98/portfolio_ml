@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Mockup 95-A · Gray + Rainbow — C:\Kien Pham</title>
+<link rel="stylesheet" href="win95-chrome.css" />
+<style>
+/* ===== 95-A "Gray + Rainbow": 95 as a design language, kept readable ===== */
+:root { --navy: #000080; }
+
+/* the rainbow is the only decoration the page needs */
+.rainbow { display: flex; height: 6px; border: 1px solid var(--w95-shadow); }
+.rainbow i { display: block; height: 100%; }
+
+.hero { padding-bottom: 10px; }
+.hero__top { display: flex; gap: 12px; align-items: flex-start; }
+.hero__pic {
+  width: 76px; height: 76px; object-fit: cover; background: #fff; flex-shrink: 0;
+  border: 1px solid; border-color: var(--w95-shadow) var(--w95-white) var(--w95-white) var(--w95-shadow);
+  box-shadow: inset 1px 1px 0 var(--w95-dark);
+}
+.hero .h-name { font-size: 30px; color: #000; }
+.hero .h-role { color: var(--navy); font-size: 13px; }
+.hero__strip { display: flex; align-items: center; gap: 8px; margin: 10px 0 0; }
+.hero__strip .rainbow { flex: 1 1 auto; }
+.hero__avail {
+  font-size: 11px; font-weight: 700; padding: 2px 8px; color: #fff; background: var(--navy);
+  border: 1px solid; border-color: #4040C0 #000 #000 #4040C0;
+}
+.proof { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 0; }
+.proof__cell {
+  flex: 1 1 210px; display: flex; gap: 8px; align-items: flex-start; padding: 8px 10px;
+  background: var(--w95-face);
+  border: 1px solid; border-color: var(--w95-white) var(--w95-dark) var(--w95-dark) var(--w95-white);
+  box-shadow: inset 1px 1px 0 var(--w95-light), inset -1px -1px 0 var(--w95-shadow);
+}
+.proof__cell b { display: block; font-size: 13px; color: var(--navy); }
+.proof__cell span { font-size: 11px; color: #333; line-height: 1.4; }
+.proof__cell img { width: 22px; height: 22px; image-rendering: pixelated; flex-shrink: 0; }
+
+/* 95 group box: groove border with the title breaking the top rule */
+.grp { margin: 18px 0 0; padding: 12px 12px 14px; border: 2px groove var(--w95-face); }
+.grp > legend, .grp__legend {
+  float: left; margin: 0 0 0 6px; padding: 0 6px; background: #fff;
+  font-size: 13px; font-weight: 700;
+}
+.grp::after { content: ''; display: block; clear: both; }
+.grp .rainbow { height: 4px; margin: 0 0 10px; }
+
+/* project tiles: raised bevel, thumbnail, property grid */
+.tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr)); gap: 10px; }
+.tile {
+  display: flex; flex-direction: column; padding: 7px; cursor: pointer; background: var(--w95-face);
+  border: 1px solid; border-color: var(--w95-white) var(--w95-dark) var(--w95-dark) var(--w95-white);
+  box-shadow: inset 1px 1px 0 var(--w95-light), inset -1px -1px 0 var(--w95-shadow);
+}
+.tile:hover { background: #D4D0C8; }
+.tile:hover .tile__title { color: #fff; background: var(--navy); }
+.tile .vidbox { aspect-ratio: 16/9; margin-bottom: 7px; }
+.tile__title { align-self: flex-start; font-size: 13px; font-weight: 700; padding: 0 3px; }
+.props { margin: 6px 0 0; font-size: 11px; }
+.props div { display: flex; gap: 6px; padding: 2px 0; border-bottom: 1px dotted #A0A0A0; }
+.props .k { flex: 0 0 62px; color: #555; }
+.tile__desc { margin: 7px 0 0; font-size: 11.5px; line-height: 1.45; }
+.tile__links { display: flex; flex-wrap: wrap; gap: 3px 10px; margin-top: auto; padding-top: 8px; }
+
+/* buttons look like 95 buttons, which makes CTAs feel clickable */
+.btn {
+  display: inline-flex; align-items: center; padding: 3px 12px; font: 11px var(--w95-font);
+  background: var(--w95-face); cursor: pointer;
+  border: 1px solid; border-color: var(--w95-white) var(--w95-dark) var(--w95-dark) var(--w95-white);
+  box-shadow: inset 1px 1px 0 var(--w95-light), inset -1px -1px 0 var(--w95-shadow);
+}
+.btn:hover { background: #D4D0C8; }
+.btn--go { font-weight: 700; color: #fff; background: var(--navy); border-color: #6060D0 #000 #000 #6060D0; }
+
+/* experience */
+.job { display: flex; gap: .7rem; padding: 8px; border: 1px solid transparent; }
+.job:hover { background: #EDEDED; border: 1px dotted #A0A0A0; }
+.job img.ico { width: 26px; height: 26px; image-rendering: pixelated; flex-shrink: 0; }
+.job__top { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 12px; align-items: baseline; }
+.job__org { margin: 0; font-size: 13px; }
+.job__role { margin: 2px 0 4px; font-size: 11.5px; font-weight: 700; color: var(--navy); }
+.job__dates { font-size: 11px; color: #555; white-space: nowrap; }
+.job__line { margin: 0; font-size: 11.5px; line-height: 1.5; color: #222; }
+.job__more summary { font-size: 11px; color: var(--w95-link); cursor: pointer; }
+.job__more ul { margin: 5px 0 0; padding-left: 18px; font-size: 11.5px; line-height: 1.5; }
+
+.sk-group { display: flex; gap: 10px; align-items: baseline; margin-bottom: 6px; }
+.sk-name { flex: 0 0 126px; font-size: 11px; font-weight: 700; color: #555; }
+.sk { display: inline-flex; align-items: center; gap: 4px; background: #fff; }
+.sk img { width: 13px; height: 13px; }
+
+@media (max-width: 900px) { .pane { display: none; } }
+</style>
+</head>
+<body>
+<script type="module">
+import { mount, projects, experience, skillRow, jobCard, vid, medal, rainbow, esc } from './win95-common.js';
+
+const hero = `
+<header class="hero">
+  <div class="hero__top">
+    <img class="hero__pic" src="../assets/img/emi.jpg" alt="Kien Pham" />
+    <div>
+      <h1 class="h-name">Kien Pham</h1>
+      <p class="h-role">Data Scientist &middot; NLP &amp; Computer Vision &middot; Southern California</p>
+      <p class="h-bio">I build machine learning systems that survive contact with production &mdash; benchmarked, explainable, shipped. Most recently at Thomson Reuters Special Services, where text models I built added a second detection signal to an anti&ndash;human-trafficking pipeline.</p>
+      <p class="h-bio h-edu">B.S. Computer Science, CSU Long Beach (Dec 2026) &middot; M.S. Computer Science (admitted), Georgia Tech</p>
+    </div>
+  </div>
+  <div class="hero__strip">${rainbow()}<span class="hero__avail">Available full-time Jan 2027</span></div>
+  <div class="proof">
+    <div class="proof__cell"><img src="../assets/icons/sys-info.png" alt="" /><span><b>4 awards</b><span>2&times; Best Overall hackathon &middot; AIS Datathon 2026 Best Project &middot; CECS Senior Design</span></span></div>
+    <div class="proof__cell"><img src="../assets/icons/resume-pdf.png" alt="" /><span><b>1 published paper</b><span>CSU CS Conference for Undergraduates, Feb 2026</span></span></div>
+    <div class="proof__cell"><img src="../assets/icons/my-documents.png" alt="" /><span><b>86 models benchmarked</b><span>11 embedding methods &times; up to 10 classifiers, one fixed protocol</span></span></div>
+  </div>
+</header>`;
+
+const tile = p => `
+<article class="tile">
+  ${vid(p)}
+  <span class="tile__title">${esc(p.title)}</span>
+  ${p.award ? `<div style="margin-top:5px">${medal(p.award.split(/\u2014|•/)[0].trim())}</div>` : ''}
+  <div class="props">
+    <div><span class="k">Type:</span><span>${esc(p.tags.slice(0, 2).join(', '))}</span></div>
+    <div><span class="k">Role:</span><span>${esc((p.role || '').split('·')[0].trim())}</span></div>
+    <div><span class="k">Modified:</span><span>${esc((p.award || '').match(/\d{4}/)?.[0] || '2026')}</span></div>
+  </div>
+  <p class="tile__desc">${esc(p.desc.split('.')[0])}.</p>
+  <div class="tile__links">
+    <a class="btn btn--go" href="${esc(p.link)}">${esc((p.ctaLabel || 'View').replace(' →', ''))}</a>
+    ${p.secondaryLink ? `<a class="btn" href="${esc(p.secondaryLink)}">${esc(p.secondaryLabel)}</a>` : ''}
+  </div>
+</article>`;
+
+const body = `
+${rainbow()}
+<section class="grp"><span class="grp__legend">Projects</span>
+  <div class="grp__rule"></div>
+  <p style="margin:6px 0 10px;font-size:11.5px;color:#444">${projects.length} projects &mdash; hover a thumbnail to play the demo, open any tile for the write-up.</p>
+  <div class="tiles">${projects.map(tile).join('')}</div>
+</section>
+
+<section class="grp"><span class="grp__legend">Experience</span>
+  ${experience.map(jobCard).join('')}
+</section>
+
+<section class="grp"><span class="grp__legend">Skills</span>
+  <div style="display:flex;flex-wrap:wrap;gap:0 28px">${skillRow()}</div>
+</section>`;
+
+mount('95 A · Gray + Rainbow', hero + body, {
+  flavour: 'classic',
+  status: `${projects.length} objects, ${experience.length} positions · Tiles view`,
+});
+</script>
+</body>
+</html>

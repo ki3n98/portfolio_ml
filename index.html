@@ -26,8 +26,17 @@
   <link rel="stylesheet" href="css/app-picture-viewer.css">
   <link rel="stylesheet" href="css/app-save-dialog.css">
   <link rel="stylesheet" href="css/responsive.css">
-  <link rel="stylesheet" href="css/portfolio-hub.css">
-  <link rel="stylesheet" href="css/portfolio-hub-detail.css">
+  <!-- Win95 aesthetic layer: must stay last, it re-points the --xp-* tokens. -->
+  <link rel="stylesheet" href="css/win95-theme.css">
+  <!-- Terminal hub: the Portfolio Hub window re-skinned as a working CRT terminal. -->
+  <link rel="stylesheet" href="css/terminal-hub.css">
+  <!-- figlet is a bare specifier; browsers need this map (no bundler here). -->
+  <script type="importmap">{
+    "imports": {
+      "figlet": "./node_modules/figlet/dist/figlet.mjs",
+      "figlet/importable-fonts/": "./node_modules/figlet/importable-fonts/"
+    }
+  }</script>
 </head>
 <body>
   <!-- Boot screen: hides the desktop until the wallpaper image has loaded -->
@@ -211,10 +220,10 @@
   <div class="windows" id="windows">
 
   <!-- Portfolio Hub (Explorer-style landing window) -->
-  <section class="window" id="window-portfolio" data-window="portfolio" data-default-open="true"
+  <section class="window window--terminal" id="window-portfolio" data-window="portfolio" data-default-open="true"
             style="--win-left: 6vw; --win-top: 4vh; --win-w: 1100px; --win-h: 820px;">
     <header class="window__titlebar" data-drag-handle>
-      <span class="window__titlebar-icon" style="--icon-url: url('../assets/icons/local-disk.png')" aria-hidden="true"></span><span class="window__title">C:\Kien Pham</span>
+      <span class="window__titlebar-icon" style="--icon-url: url('../assets/icons/local-disk.png')" aria-hidden="true"></span><span class="window__title">C:\Kien Pham — COMMAND PROMPT</span>
       <div class="window__controls">
         <button type="button" class="window__btn window__btn--minimize" data-minimize aria-label="Minimize"></button>
         <button type="button" class="window__btn window__btn--maximize" data-maximize aria-label="Maximize"></button>
@@ -222,38 +231,55 @@
       </div>
     </header>
     <div class="window__body">
-      <div class="explorer hub" id="hub">
-        <div class="notepad__menubar hub__menubar" id="hub-menubar" role="menubar"></div>
-        <div class="explorer__address hub__address-bar">
-          <button type="button" class="explorer__nav-btn explorer__nav-btn--back" data-hub-back aria-label="Back" disabled style="--icon-url: url('../assets/icons/explorer-back.png')">
-            <span class="explorer__nav-btn-label">Back</span>
-          </button>
-          <button type="button" class="explorer__nav-btn" data-hub-forward aria-label="Forward" disabled style="--icon-url: url('../assets/icons/explorer-forward.png')"></button>
-          <span class="explorer__address-icon" data-hub-address-icon style="--icon-url: url('../assets/icons/local-disk.png')" aria-hidden="true"></span>
-          <span class="explorer__address-text" data-hub-address-text>C:\Kien Pham</span>
+      <div class="term" id="term" data-ph="amber">
+        <nav class="term__keybar" aria-label="Function keys">
+          <button type="button" data-key="help"><b>F1</b> Help</button>
+          <button type="button" data-key="resume"><b>F2</b> Resume</button>
+          <button type="button" data-key="cd projects"><b>F3</b> Projects</button>
+          <button type="button" data-key="contact"><b>F4</b> Contact</button>
+          <button type="button" data-key="clear"><b>F5</b> Clear</button>
+          <button type="button" data-key="fonts"><b>F8</b> Random font</button>
+          <span class="fill"></span>
+          <span class="hint">type <b>help</b> ⏎</span>
+        </nav>
+        <div class="term__crt" id="term-crt">
+          <span class="term__beam" aria-hidden="true"></span>
+          <div class="term__masthead">
+            <pre class="term__banner" id="term-banner" aria-hidden="true"></pre>
+            <p class="term__bootline" id="term-bootline"></p>
+          </div>
+          <main class="term__screen" id="term-screen" aria-live="polite"></main>
+          <div class="term__promptbar">
+            <span class="ps1">C:\Kien&nbsp;Pham&gt;</span>
+            <input id="term-cmd" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Command" />
+            <span class="term__caret" aria-hidden="true"></span>
+          </div>
         </div>
-        <div class="explorer__body hub__body">
-          <aside class="explorer__sidebar hub__sidebar" id="hub-sidebar"></aside>
-          <div class="hub__content" id="hub-content">
-            <header class="hub__header">
-              <img class="hub__avatar" src="assets/icons/favicon-dog.png" alt="" />
-              <div class="hub__intro">
-                <h1 class="hub__name">Kien Pham</h1>
-                <p class="hub__role">Data Scientist &middot; Southern California</p>
-                <p class="hub__bio">I'm a data scientist who loves building machine learning models, mostly NLP and computer vision. I'm looking for a full-time role where I can use data to solve real problems.</p>
-                <p class="hub__edu">B.S. Computer Science, CSU Long Beach (Dec 2026) &middot; M.S. Computer Science (admitted, online), Georgia Tech &middot; <b>Available full-time Jan 2027</b></p>
-                <div class="hub__quick" id="hub-quick"></div>
+        <footer class="term__status">
+          <span class="cell" id="term-counts">loading…</span>
+          <span class="cell spin" id="term-phspin" title="click to cycle phosphor">phosphor <b>amber</b></span>
+          <span class="spacer"></span>
+          <span class="rot" id="term-rot"></span>
+          <span class="spacer"></span>
+          <span class="cell spin" id="term-fontspin" title="click for a random font">ANSI Shadow</span>
+        </footer>
+      </div>
+    </div>
+    <div class="window__resize-handle" data-resize-handle aria-hidden="true"></div>
+  </section>
+
+            <section class="hub__grp" aria-labelledby="hub-proj-heading">
+              <h2 class="hub__grp-legend" id="hub-proj-heading">Projects</h2>
+              <div class="hub__fontpick" id="hub-fontpick" hidden>
+                <label>Banner font
+                  <input type="text" list="hub-font-list" id="hub-font-banner" size="13" autocomplete="off" />
+                </label>
+                <label>Title font
+                  <input type="text" list="hub-font-list" id="hub-font-title" size="13" autocomplete="off" />
+                </label>
+                <button type="button" class="hub__btn" id="hub-font-random" title="Surprise me">&#127922;</button>
+                <datalist id="hub-font-list"></datalist>
               </div>
-            </header>
-            <div class="hub__highlights" id="hub-highlights"></div>
-
-            <section class="hub__group" aria-labelledby="hub-exp-heading">
-              <h2 class="hub__group-header" id="hub-exp-heading">Experience</h2>
-              <div class="hub__exp-list" id="hub-exp"></div>
-            </section>
-
-            <section class="hub__group" aria-labelledby="hub-proj-heading">
-              <h2 class="hub__group-header" id="hub-proj-heading">Projects</h2>
               <div class="hub__proj-grid" id="hub-proj"></div>
             </section>
 
