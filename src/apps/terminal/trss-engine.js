@@ -68,7 +68,7 @@ export const BW = 40;                 // box outer width
 export const IN = BW - 4;             // text width inside a box
 const BOX_H = 14;                     // content rows inside a box
 const AW = 9;                         // arrow gap between boxes
-export const W = BW * 3 + AW * 2;     // full pipeline width (138)
+export const W = BW * 3 + AW * 2;     // full pipeline width
 export const LAYOUT_ROWS = 34;
 
 // box state: 'wait' (dim, not reached), 'on' (running now), 'done'

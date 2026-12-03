@@ -1,0 +1,49 @@
+/* Linked after every component: re-points the --xp-* tokens and overrides the
+   few hard-coded Luna styles. Flat by design, no gradients. */
+:root {
+  --w95-face: #C0C0C0;
+  --w95-light: #DFDFDF;
+  --w95-shadow: #808080;
+  --w95-dark: #0A0A0A;
+  --w95-highlight: #000080;
+
+  /* --xp-titlebar-* stay distinct so the navy title bar survives. */
+  --xp-titlebar-dark: #000080;
+  --xp-titlebar-mid: #1084D0;
+  --xp-titlebar-light: #1084D0;
+  --xp-titlebar-pale: #1084D0;
+  --xp-taskbar-dark: #C0C0C0;
+  --xp-taskbar-light: #DFDFDF;
+  --xp-start-dark: #C0C0C0;
+  --xp-start-light: #DFDFDF;
+  --xp-face: #C0C0C0;
+  --xp-face-alt: #C0C0C0;
+  --xp-bevel-light: #FFFFFF;
+  --xp-bevel-shadow: #808080;
+  --xp-bevel-dark: #0A0A0A;
+  --xp-desktop: #008080;
+
+  --bg: #C0C0C0;
+  --bg-elevated: #FFFFFF;
+  --dark-accent: #000080;
+  --medium-accent: #404040;
+  --primary-accent: #000080;
+  --text: #000000;
+  --text-muted: #404040;
+  --border: #808080;
+
+  --bevel-raised: 1px solid;
+  --bevel-sunken: 1px solid;
+
+  --font-heading: "MS Sans Serif", "Microsoft Sans Serif", Tahoma, "Segoe UI", sans-serif;
+  --font-body: "MS Sans Serif", "Microsoft Sans Serif", Tahoma, "Segoe UI", sans-serif;
+  --font-hand: "MS Sans Serif", "Microsoft Sans Serif", Tahoma, "Segoe UI", sans-serif;
+}
+
+:root {
+  --raised: inset -1px -1px 0 var(--w95-shadow), inset 1px 1px 0 var(--w95-white),
+            inset -2px -2px 0 var(--w95-dark), inset 2px 2px 0 var(--w95-light);
+  --sunken: inset -1px -1px 0 var(--w95-white), inset 1px 1px 0 var(--w95-dark),
+            inset -2px -2px 0 var(--w95-light), inset 2px 2px 0 var(--w95-shadow);
+  --sunken-thin: inset 1px 1px 0 var(--w95-shadow), inset -1px -1px 0 var(--w95-white);
+}

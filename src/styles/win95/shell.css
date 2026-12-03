@@ -1,0 +1,205 @@
+.nav {
+  height: var(--nav-height);
+  background: var(--w95-face);
+  border-top: 1px solid var(--w95-white);
+  box-shadow: inset 0 1px 0 var(--w95-light);
+}
+
+.nav__logo {
+  border-radius: 0;
+  height: calc(var(--nav-height) - 8px);
+  align-self: center;
+  padding: 0 12px 0 8px;
+  color: #000;
+  font-weight: 700;
+  text-shadow: none;
+  background: var(--w95-face);
+  border: 1px solid;
+  border-color: var(--w95-white) var(--w95-dark) var(--w95-dark) var(--w95-white);
+  box-shadow: inset 1px 1px 0 var(--w95-light), inset -1px -1px 0 var(--w95-shadow);
+}
+
+.nav__logo::before { display: none; }
+.nav__logo:hover { filter: none; }
+.nav__logo[aria-expanded="true"] {
+  border-color: var(--w95-dark) var(--w95-white) var(--w95-white) var(--w95-dark);
+  box-shadow: inset 1px 1px 0 var(--w95-shadow);
+}
+
+.nav__item,
+.nav__button {
+  background: var(--w95-face);
+  color: #000;
+  border: 1px solid;
+  border-color: var(--w95-white) var(--w95-dark) var(--w95-dark) var(--w95-white);
+  border-radius: 0;
+  box-shadow: inset 1px 1px 0 var(--w95-light), inset -1px -1px 0 var(--w95-shadow);
+}
+
+.nav__item--active,
+.nav__item[aria-current="true"] {
+  background: var(--w95-face);
+  border-color: var(--w95-shadow) var(--w95-white) var(--w95-white) var(--w95-shadow);
+  box-shadow: inset 1px 1px 0 var(--w95-dark);
+}
+
+.nav__tray {
+  border: 1px solid;
+  border-color: var(--w95-shadow) var(--w95-white) var(--w95-white) var(--w95-shadow);
+  color: #000;
+}
+
+.start-menu,
+.startmenu {
+  background: var(--w95-face);
+  border: 2px solid;
+  border-color: var(--w95-white) var(--w95-dark) var(--w95-dark) var(--w95-white);
+  border-radius: 0;
+  box-shadow: 3px -3px 0 rgba(0, 0, 0, 0.3);
+  padding-left: 30px;
+  overflow: hidden;
+}
+
+.start-menu::before {
+  content: 'Kien 95';
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 30px;
+  background: #000080;
+  color: #fff;
+  font: 700 14px/1 var(--font-heading);
+  letter-spacing: .08em;
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 8px 0;
+}
+
+.start-menu__header {
+  background: var(--w95-face);
+  color: #000;
+  text-shadow: none;
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--w95-shadow);
+  box-shadow: 0 1px 0 var(--w95-white);
+}
+
+.start-menu__body { background: var(--w95-face); }
+.start-menu__col--left { background: var(--w95-face); border-right: 1px solid var(--w95-shadow); }
+.start-menu__col--right { background: var(--w95-face); }
+
+.start-menu__item { font-size: 12px; }
+.start-menu__item:not(:disabled):hover {
+  background: var(--w95-highlight);
+  color: #fff;
+}
+
+.start-menu__divider { border-top-color: var(--w95-shadow); }
+
+.context-menu {
+  background: var(--w95-face);
+  border: 2px solid;
+  border-color: var(--w95-white) var(--w95-dark) var(--w95-dark) var(--w95-white);
+  border-radius: 0;
+  box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.35);
+  font-size: 12px;
+}
+
+.context-menu__item:hover,
+.context-menu__item--active {
+  background: var(--w95-highlight);
+  color: #fff;
+}
+
+.context-menu__separator {
+  border-top: 1px solid var(--w95-shadow);
+  border-bottom: 1px solid var(--w95-white);
+}
+
+.nav__logo-text { color: #000; text-shadow: none; }
+
+.nav__tray {
+  background: var(--w95-face);
+  border: 1px solid;
+  border-color: var(--w95-shadow) var(--w95-white) var(--w95-white) var(--w95-shadow);
+  border-radius: 0;
+  color: #000;
+}
+
+.nav__tray-icon:not(:disabled):hover {
+  background: var(--w95-highlight);
+  color: #fff;
+}
+
+button:not([class*="tb__"]):not(.tb__btn) {
+  font-family: var(--font-body);
+}
+
+.taskbar-btn {
+  background: var(--w95-face);
+  color: #000;
+  border: 1px solid;
+  border-color: var(--w95-white) var(--w95-dark) var(--w95-dark) var(--w95-white);
+  border-radius: 0;
+  box-shadow: inset 1px 1px 0 var(--w95-light), inset -1px -1px 0 var(--w95-shadow);
+  font-size: 12px;
+  text-shadow: none;
+}
+
+.taskbar-btn:hover { filter: none; background: #D4D0C8; }
+
+.taskbar-btn.active {
+  background: var(--w95-face);
+  border-color: var(--w95-shadow) var(--w95-white) var(--w95-white) var(--w95-shadow);
+  box-shadow: inset 1px 1px 0 var(--w95-dark);
+}
+
+/* 95 ships flat teal; remove this block to bring Bliss back. */
+body,
+.desktop,
+#desktop {
+  background-color: #008080;
+  background-image: none;
+}
+
+.desktop__icon-label { text-shadow: none; color: #fff; }
+.desktop__icon--selected .desktop__icon-label {
+  background: var(--w95-highlight);
+  color: #fff;
+}
+
+input[type="text"], input[type="email"], input[type="search"], textarea, select {
+  background: #fff;
+  border: 1px solid;
+  border-color: var(--w95-shadow) var(--w95-white) var(--w95-white) var(--w95-shadow);
+  box-shadow: inset 1px 1px 0 var(--w95-dark);
+  border-radius: 0;
+  font-family: var(--font-body);
+}
+
+::-webkit-scrollbar { width: 16px; height: 16px; }
+::-webkit-scrollbar-track {
+  background: var(--w95-face);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--w95-face);
+  border: 1px solid;
+  border-color: var(--w95-white) var(--w95-dark) var(--w95-dark) var(--w95-white);
+  box-shadow: inset 1px 1px 0 var(--w95-light), inset -1px -1px 0 var(--w95-shadow);
+}
+::-webkit-scrollbar-button:vertical:decrement {
+  height: 16px; background: var(--w95-face) center / 8px no-repeat;
+  border: 1px solid; border-color: var(--w95-white) var(--w95-dark) var(--w95-dark) var(--w95-white);
+}
+::-webkit-scrollbar-button:vertical:increment {
+  height: 16px; background: var(--w95-face) center / 8px no-repeat;
+  border: 1px solid; border-color: var(--w95-white) var(--w95-dark) var(--w95-dark) var(--w95-white);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .window { transition: none; }
+}

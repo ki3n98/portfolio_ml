@@ -31,7 +31,6 @@ export const state = {
   zoomCenterY: 0,
 };
 
-// Scroll-derived targets that animLoop eases toward.
 export const target = {
   zoom: 1,
   centerX: 0,

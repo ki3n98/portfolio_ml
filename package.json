@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "live-server --port=8000 --watch=index.html,src,assets --ignore=assets/resume",
-    "smoke": "node scripts/smoke.mjs"
+    "smoke": "node scripts/smoke/index.mjs"
   },
   "devDependencies": {
     "live-server": "^1.2.2",

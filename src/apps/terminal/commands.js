@@ -89,7 +89,6 @@ function playTrssDemo(e) {
   const reduced = prefersReducedMotion();
   mountTrssDemo(screen, { onDone: () => {
     printExpDetails(e);
-    // Scroll so the details below the demo start at the top edge.
     const demo = screen.querySelector('.trss-demo');
     if (!demo) return;
     const top = Math.min(demo.offsetHeight, screen.scrollHeight - screen.clientHeight);

@@ -1,0 +1,31 @@
+export default async function terminal({ page, check, isOpen, open, click, shot }) {
+  await open('portfolio');
+  await page.waitForTimeout(1500);
+  check(await page.evaluate(() => document.getElementById('term-screen').textContent.includes('change directory')), 'hub terminal help did not print after boot');
+  check(await page.evaluate(() => !!document.querySelector('#term-screen pre.banner')?.textContent?.trim()), 'hub terminal banner never rendered (whoami)');
+  const typeCmd = async (cmd) => {
+    await page.fill('#term-cmd', cmd);
+    await page.keyboard.press('Enter');
+    await page.waitForTimeout(500);
+  };
+  await typeCmd('help');
+  check(await page.evaluate(() => document.getElementById('term-screen').textContent.includes('whoami')), 'terminal `help` printed no commands');
+  await typeCmd('dir');
+  check(await page.evaluate(() => document.getElementById('term-screen').textContent.includes('resume.pdf')), 'terminal `dir` did not list resume.pdf');
+  await typeCmd('color green');
+  check(await page.evaluate(() => document.getElementById('window-portfolio').dataset.ph === 'green'), 'terminal `color green` did not re-tint the window');
+  await typeCmd('color amber');
+  check(await page.evaluate(() => document.getElementById('window-portfolio').dataset.ph === 'amber'), 'terminal `color amber` did not restore the phosphor');
+  await typeCmd('cd projects');
+  await typeCmd('ls');
+  await page.evaluate(() => document.querySelector('#term-screen .item-lite[data-cmd^="proj"]').click());
+  await page.waitForTimeout(800);
+  check(await page.evaluate(() => document.getElementById('term-screen').textContent.includes('ARCHITECTURE')), 'clicking a project bare-listing line did not open the detail pane');
+  await shot('21-hub-terminal.png');
+  await click('#window-portfolio [data-minimize]');
+  await page.waitForTimeout(250);
+  check(!(await isOpen('portfolio')), 'hub window did not minimize');
+  await click('#nav-windows .taskbar-btn[data-window="portfolio"]');
+  await page.waitForTimeout(300);
+  check(await isOpen('portfolio'), 'taskbar button did not restore the minimized hub window');
+}

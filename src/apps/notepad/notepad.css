@@ -1,6 +1,3 @@
-/* ===========================
-   Notepad App
-   =========================== */
 #window-notepad .window__body {
   display: flex;
   flex-direction: column;

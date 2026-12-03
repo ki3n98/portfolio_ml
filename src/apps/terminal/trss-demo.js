@@ -50,7 +50,6 @@ export function mountTrssDemo(mount, { onDone } = {}) {
 
   let charRatio = 0.60;
   function fit() {
-    // Fill the scrollback, leaving room for the head and status bar.
     screenEl.style.height = Math.max(420, mount.clientHeight - 78) + 'px';
     charRatio = measureCharRatio(getComputedStyle(frameEl).fontFamily);
     frameEl.style.fontSize = fontSizeFor(screenEl.clientWidth, screenEl.clientHeight, charRatio);

@@ -145,7 +145,6 @@ export function initWindowManager() {
     });
   }
 
-  // Desktop icons render after this runs and wire their own open behavior.
   document.querySelectorAll('[data-window]').forEach(el => {
     if (el.classList.contains('window')) return;
     el.addEventListener('click', (e) => {

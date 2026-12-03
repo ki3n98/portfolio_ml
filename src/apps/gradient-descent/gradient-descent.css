@@ -1,6 +1,3 @@
-/* ===========================
-   Projects Section
-   =========================== */
 .projects {
   position: relative;
   padding: 0;
@@ -19,7 +16,6 @@
     inset -1px -1px 0 var(--xp-bevel-dark);
 }
 
-/* Sticky full-viewport canvas */
 .gd-sticky {
   position: sticky;
   top: 0;
@@ -149,7 +145,6 @@
   right: 1.5rem;
 }
 
-/* Scroll spacers */
 .gd-steps {
   position: relative;
   z-index: 1;
@@ -160,7 +155,6 @@
   height: 60vh;
 }
 
-/* Info overlay */
 .gd-info {
   position: absolute;
   bottom: calc(var(--nav-height) + 3rem);
@@ -187,7 +181,6 @@
   transform: translateY(24px);
 }
 
-/* Progress bar, just under the title bar */
 .gd-info::before {
   content: '';
   position: absolute;

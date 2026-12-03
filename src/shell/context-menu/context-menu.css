@@ -1,13 +1,10 @@
-/* =============================================
-   Desktop Context Menu — XP Luna style (flat)
-   ============================================= */
 :root {
   --xp-menu-highlight: #316AC5;
 }
 
 .context-menu {
   position: fixed;
-  z-index: 1200; /* > taskbar (1000), < picture-viewer (2000) / save-dialog (2100) */
+  z-index: 1200; /* above taskbar (1000), below picture-viewer (2000) and save-dialog (2100) */
   min-width: 190px;
   padding: 2px;
   background: var(--xp-face);
@@ -24,7 +21,6 @@
   top: -2px;
 }
 
-/* ---- menu item (button) ---- */
 .context-menu__item {
   display: flex;
   align-items: center;
@@ -48,7 +44,6 @@
   border-color: transparent;
 }
 
-/* Hover highlight doesn't cause a border jump — swap to 1px matching-bg border */
 .context-menu__item:hover {
   border: 1px solid var(--xp-menu-highlight);
 }
@@ -58,7 +53,6 @@
   color: #808080;
 }
 
-/* ---- parent item arrow ---- */
 .context-menu__arrow {
   position: absolute;
   right: 5px;
@@ -69,14 +63,12 @@
   line-height: 1;
 }
 
-/* ---- divider ---- */
 .context-menu__divider {
   height: 1px;
   margin: 3px 2px;
   background: #808080;
 }
 
-/* ---- keyboard highlight (same look as :hover) ---- */
 .context-menu__item--hot,
 .context-menu__item--hot:active {
   color: #fff;
@@ -84,9 +76,7 @@
   border: 1px solid var(--xp-menu-highlight);
 }
 
-/* ---- active-item bullet (checked items) ---- */
-/* Only menus that contain a checked item reserve the gutter, so every other
-   context menu keeps its original padding. */
+/* Only menus with a checked item reserve the bullet gutter. */
 .context-menu--checkable .context-menu__item {
   padding-left: 20px;
 }

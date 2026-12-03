@@ -119,7 +119,6 @@ function initExplorerWindow(windowId) {
       const iconUrl = item.icon || (item.type === 'image' ? 'assets/icons/jpg-file.png' : 'assets/icons/folder.png');
       btn.innerHTML = `<span class="explorer__item-icon" style="--icon-url: ${cssUrl(iconUrl)}" aria-hidden="true"></span>`
         + `<span class="explorer__item-label">${escapeHtml(item.label)}</span>`;
-      // XP semantics: single click selects, double click opens.
       btn.addEventListener('click', () => {
         contentEl.querySelectorAll('.explorer__item--selected').forEach(b => b.classList.remove('explorer__item--selected'));
         btn.classList.add('explorer__item--selected');
@@ -162,7 +161,6 @@ function initExplorerWindow(windowId) {
     }
   });
 
-  // Close resets history; minimize does not.
   win.addEventListener('windowclosed', () => {
     history = [rootKey];
     historyIndex = 0;

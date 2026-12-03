@@ -1,6 +1,3 @@
-/* ===========================
-   File Explorer (My Computer / My Documents / My Pictures)
-   =========================== */
 #window-my-computer .window__body,
 #window-my-documents .window__body,
 #window-my-pictures .window__body {
@@ -99,7 +96,6 @@
   border-bottom: 1px solid var(--xp-bevel-shadow);
 }
 
-/* Explorer with back/forward buttons on same line as address */
 .explorer__address-with-nav {
   display: flex;
   align-items: center;

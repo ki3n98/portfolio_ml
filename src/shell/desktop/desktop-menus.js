@@ -6,7 +6,6 @@ import {
   openIcon, renameIcon, deleteIcon, getViewMode, getSortKey,
 } from './desktop-icons.js';
 
-// Rebuilt on every open so the bullets reflect the current view / sort.
 function wallpaperMenu() {
   return [
     {
