@@ -1,32 +1,7 @@
 # AGENTS.md — portfolio_ml Project
 
 ## About This Project
-`portfolio_ml` is a **static portfolio website** built with plain HTML, CSS, and JavaScript (no frameworks). It simulates a Windows XP desktop environment featuring functional "apps": Notepad, Paint, Calculator, File Explorer, and an interactive Gradient Descent visualization. Built by Kien Pham for personal portfolio showcasing software engineering skills.
-
-## Quick Start
-
-```bash
-cd /home/kieen/portfolio_ml
-npm install    # Install Node dependencies (first time only)
-npm run dev    # Start static server on http://localhost:8000
-```
-
-The server auto-reloads when you save changes to `index.html`, `src/`, or `assets/`. If port 8000 is busy, live-server picks a free port (shown in terminal).
-
-## File Structure
-- `index.html` — Shell only: stylesheet links (cascade order), the import map, the static boot screen, and `src/main.js`
-- `src/main.js` — Imports `mount.js` first, then calls each feature's `init*()` in order
-- `src/mount.js` — Inserts every `template.js` into the page before any feature module evaluates
-- `src/shell/` — Desktop chrome: boot/logon screens, taskbar, window manager, desktop icons, context-menu engine
-- `src/apps/` — One folder per window/app
-- `src/shared/` — Helpers used across features (`utils.js`, `menubar.js`, `ascii.js`)
-- `src/data/` — Content: projects, project details, experience, skills
-- `src/styles/` — Global CSS: `base.css` (tokens, reset), `responsive.css`, `win95/` theme layer
-- `assets/` — Icons, images, videos, resume PDFs
-- `scripts/smoke/` — Playwright smoke test (`index.mjs` runner, `helpers.mjs`, one file per area in `suites/`); `scripts/compare-shots.mjs` pixel-diffs its screenshots
-- `mockups/` — Throwaway design prototypes; they import live data from `src/data/`
-
-A feature folder holds everything for that feature: `index.js` (exports `initX()`), `template.js` (its window markup, built with `windowFrame()`), and its `.css`. Bigger features add more modules beside them.
+`portfolio_ml` is a **static portfolio website** built with plain HTML, CSS, and JavaScript (no frameworks). It simulates a Windows 95 desktop environment featuring functional "apps": Notepad, Paint, Calculator, File Explorer, and an interactive Gradient Descent visualization. Built by Kien Pham for personal portfolio showcasing software engineering skills.
 
 ## Feature → File Map
 Load only the folder for the feature you're changing.
