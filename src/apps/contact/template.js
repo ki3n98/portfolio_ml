@@ -13,7 +13,7 @@ export const contactTemplate = windowFrame({
           <p class="contact__text fade-in">
             If you'd like to work together, or just talk, send me an email.
           </p>
-          <a href="mailto:ki3n98@gmail.com" class="contact__email fade-in">ki3n98@gmail.com</a>
+          <a href="mailto:kienp98@gmail.com" class="contact__email fade-in">kienp98@gmail.com</a>
           <div class="contact__socials fade-in">
             <a href="https://github.com/ki3n98" class="social-link" target="_blank" rel="noopener noreferrer">
               <span class="icon icon--social" style="${iconStyle('assets/icons/github.svg')}" aria-hidden="true"></span>

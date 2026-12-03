@@ -201,7 +201,7 @@ This project is open source and available for personal use.
 
 ## Contact
 
-- **Email**: ki3n98@gmail.com
+- **Email**: kienp98@gmail.com
 - **GitHub**: [@ki3n98](https://github.com/ki3n98)
 - **LinkedIn**: [Kien Pham](https://www.linkedin.com/in/kien-t-pham/)
 
