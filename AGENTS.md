@@ -11,58 +11,63 @@ npm install    # Install Node dependencies (first time only)
 npm run dev    # Start static server on http://localhost:8000
 ```
 
-The server auto-reloads when you save changes to `index.html`, `css/`, `js/`, or `assets/`. If port 8000 is busy, live-server picks a free port (shown in terminal).
+The server auto-reloads when you save changes to `index.html`, `src/`, or `assets/`. If port 8000 is busy, live-server picks a free port (shown in terminal).
 
 ## File Structure
-- `index.html` — All window markup; links every stylesheet and loads `js/main.js` as an ES module
-- `js/` — One ES module per feature (map below). `js/main.js` only imports and calls each `init*()`
-- `css/` — One stylesheet per feature (map below), all flat in `css/`
+- `index.html` — Shell only: stylesheet links (cascade order), the import map, the static boot screen, and `src/main.js`
+- `src/main.js` — Imports `mount.js` first, then calls each feature's `init*()` in order
+- `src/mount.js` — Inserts every `template.js` into the page before any feature module evaluates
+- `src/shell/` — Desktop chrome: boot/logon screens, taskbar, window manager, desktop icons, context-menu engine
+- `src/apps/` — One folder per window/app
+- `src/shared/` — Helpers used across features (`utils.js`, `menubar.js`, `ascii.js`)
+- `src/data/` — Content: projects, project details, experience, skills
+- `src/styles/` — Global CSS: `base.css` (tokens, reset), `responsive.css`, `win95/` theme layer
 - `assets/` — Icons, images, videos, resume PDFs
-- `scripts/smoke.mjs` — Playwright smoke test; `scripts/compare-shots.mjs` pixel-diffs its screenshots
-- `text.md` — Research summary / content
-- `package.json` — Scripts: `dev` (live-server :8000), `smoke`
-- `README.md` — Setup instructions
+- `scripts/smoke/` — Playwright smoke test (`index.mjs` runner, `helpers.mjs`, one file per area in `suites/`); `scripts/compare-shots.mjs` pixel-diffs its screenshots
+- `mockups/` — Throwaway design prototypes; they import live data from `src/data/`
+
+A feature folder holds everything for that feature: `index.js` (exports `initX()`), `template.js` (its window markup, built with `windowFrame()`), and its `.css`. Bigger features add more modules beside them.
 
 ## Feature → File Map
-Load only the files for the feature you're changing. Window markup for every feature is in `index.html` (search for `id="window-<name>"`).
+Load only the folder for the feature you're changing.
 
-| Feature | JS | CSS |
+| Feature | Folder | Notes |
 |---|---|---|
-| Entry / init order | `js/main.js` | — |
-| Shared helpers (`escapeHtml`, `isMobile`) | `js/utils.js` | `css/base.css` (variables, reset, fade-in) |
-| Boot screen | `js/boot-screen.js` | `css/boot-screen.css` |
-| Logon screen (Select Your User) | `js/logon-screen.js` | `css/logon-screen.css` |
-| Start menu | `js/desktop/start-menu.js` | `css/taskbar.css` |
-| Window manager, taskbar buttons | `js/desktop/window-manager.js` | `css/window.css`, `css/taskbar.css` |
-| Window drag / resize | `js/desktop/window-drag.js`, `js/desktop/window-resize.js` | `css/window.css` |
-| Tray clock | `js/desktop/tray-clock.js` | `css/taskbar.css` |
-| Desktop icons (item store: view / sort / select / rename / delete) | `js/desktop/desktop-icons.js` | `css/desktop.css` |
-| Desktop context menus (wallpaper + icon) | `js/desktop/desktop-context-menu.js` (specs), `js/desktop/context-menu.js` (engine) | `css/context-menu.css` |
-| About Me (hero) window | (static HTML) | `css/section-hero.css`, `css/section-about.css` |
-| Experience window | `js/apps/experience-window.js` | `css/section-experience.css` |
-| Contact form | `js/apps/contact-form.js` | `css/section-contact.css` |
-| Notepad | `js/apps/notepad.js` | `css/app-notepad.css` |
-| File Explorer | `js/apps/explorer/` (`index.js`, `folders.js`, `picture-viewer.js`, `save-dialog.js`) | `css/app-explorer.css`, `css/app-picture-viewer.css`, `css/app-save-dialog.css` |
-| Calculator | `js/apps/calculator.js` | `css/app-calculator.css` |
-| Paint | `js/apps/paint/` (see its `README.md`) | `css/app-paint.css` |
-| Gradient Descent viz | `js/apps/gradient-descent/` (see its `README.md`) | `css/gradient-descent.css`, `css/gradient-descent-overview.css` |
-| Terminal | `js/apps/portfolio-hub/` (`index.js`, `terminal.js`, `shared.js`, `trss-demo.js`, `trss-engine.js`) | `css/terminal-hub.css` |
-| ASCII/FIGlet banners + text animations | `js/lib/ascii.js` (`textAny`, `scrambleBanner`, `typewriter`, `progress`) | `css/terminal-hub.css` (`.term__banner`, `.term__bootline`) |
-| TRSS pipeline demo (in the terminal) | `js/apps/portfolio-hub/trss-demo.js` (DOM glue), `trss-engine.js` (pure engine) | `css/terminal-hub.css` (`.trss-demo*`) |
-| Win95 theme layer (whole desktop) | — | `css/win95-theme.css` (**must stay last**; re-points `--xp-*` tokens) |
-| Content: projects / experience / skills | `js/data/projects.js`, `js/data/experience.js`, `js/data/skills.js` | — |
-| Theme swap XP ↔ 95 | swap which of `win95-theme.css` `index.html` links last (hub is always terminal-styled) | — |
-| Mobile/tablet breakpoints | — | `css/responsive.css` (+ per-file `@media` blocks) |
+| Entry / init order | `src/main.js`, `src/mount.js` | |
+| Shared helpers | `src/shared/` | `utils.js`: `escapeHtml`, `isMobile`, `cssUrl`, `iconStyle`; `menubar.js`: menu markup for Notepad/Paint; `ascii.js`: FIGlet banners, `scrambleBanner`, `typewriter` |
+| Global styles | `src/styles/` | `base.css` defines the `--xp-*` tokens; `win95/` (`tokens`, `windows`, `shell`) re-points them |
+| Boot screen | `src/shell/boot-screen/` | Markup stays static in `index.html` so it shows before the modules load |
+| Logon screen | `src/shell/logon-screen/` | |
+| Taskbar, start menu, tray clock | `src/shell/taskbar/` | Start menu items are data arrays in `template.js` |
+| Window manager, drag, resize, frame | `src/shell/window/` | `frame.js` builds every window's titlebar/controls/resize handle |
+| Desktop icons + right-click menus | `src/shell/desktop/` | `desktop-icons.js` is the item store; `desktop-menus.js` holds the menu specs |
+| Context-menu engine | `src/shell/context-menu/` | Target-agnostic; used by `desktop-menus.js` |
+| About Me (hero) | `src/apps/about/` | Template + CSS only |
+| Experience | `src/apps/experience/` | Renders `src/data/experience.js` |
+| Contact form | `src/apps/contact/` | |
+| Resume viewer | `src/apps/resume/` | Template + CSS only |
+| Notepad | `src/apps/notepad/` | |
+| Calculator | `src/apps/calculator/` | |
+| File Explorer | `src/apps/explorer/` | `folders.js` (virtual FS), `picture-viewer.js`, `save-dialog.js`; one template builds all three Explorer windows |
+| Paint | `src/apps/paint/` | See its `README.md` |
+| Gradient Descent viz | `src/apps/gradient-descent/` | See its `README.md` |
+| Terminal | `src/apps/terminal/` | `state.js` (state + constants), `screen.js` (DOM + print helpers), `blocks.js` (content blocks), `commands.js` (commands, dispatcher, tab completion), `index.js` (input, boot), `trss-demo.js` + `trss-engine.js` (TRSS pipeline demo) |
+| Content | `src/data/` | `projects.js`, `project-details.js`, `experience.js`, `skills.js` |
+| Mobile/tablet breakpoints | `src/styles/responsive.css` | Plus per-file `@media` blocks |
 
 ## Code Conventions
-- **One feature per file, ≤ ~400 lines.** If a file outgrows that, split it into a folder like `js/apps/paint/`.
-- **Each feature module exports `initX()`**; add the import and call in `js/main.js`. Keep the call order: several features register document-level `Escape`/click listeners, and registration order decides which one handles the key first.
-- **Shared mutable state lives in a `state.js` object `S`** (Paint, Gradient Descent). ES module imports are read-only, so use `S.activeTool = 'brush'`, never a module-level `let` that another file needs to reassign.
-- **No circular imports.** Dependencies flow `utils/data → desktop → apps`. Explorer never imports Notepad/Paint; they import Explorer.
-- **Use `escapeHtml` from `js/utils.js`** for any text interpolated into HTML; don't redefine it.
-- **The Win95 look is a token swap.** `css/win95-theme.css` redefines the `--xp-*` custom properties from `css/base.css` and is linked last in `index.html`; component files keep reading `var(--xp-*)`. New chrome CSS should use those tokens, not hard-coded Luna hexes, or it will not follow the theme.
+- **One feature per folder, files ≤ ~400 lines.** Split a growing file into more modules in the same folder.
+- **Each feature exports `initX()`** from its `index.js`; add the import and call in `src/main.js`. Keep the call order: several features register document-level `Escape`/click listeners, and registration order decides which one handles the key first.
+- **Window markup lives in the feature's `template.js`**, registered in `src/mount.js`. Templates must stay pure (no DOM access, no imports of feature modules): many feature modules query the DOM when they are evaluated, so `mount.js` must run first.
+- **Shared mutable state lives in a `state.js` object `S`** (Paint, Gradient Descent, Terminal). ES module imports are read-only, so use `S.activeTool = 'brush'`, never a module-level `let` that another file needs to reassign.
+- **No circular imports.** Dependencies flow `shared/data → shell → apps`. Explorer never imports Notepad/Paint; they import Explorer.
+- **Windows talk through events, not globals.** The window manager dispatches `windowopened` / `windowclosed` on the window element.
+- **Use `escapeHtml` from `src/shared/utils.js`** for any text interpolated into HTML; don't redefine it.
+- **Set `--icon-url` with `iconStyle()` / `cssUrl()`.** They resolve the path to an absolute URL; a relative `url()` would resolve against whichever stylesheet reads the variable. Asset paths in JS are page-relative (`assets/icons/...`).
+- **The Win95 look is a token swap.** `src/styles/win95/` redefines the `--xp-*` custom properties from `base.css` and is linked after every component; component CSS reads `var(--xp-*)`. Use those tokens in new chrome CSS, not hard-coded Luna hexes.
 - **FIGlet needs the import map in `index.html`.** Browsers cannot resolve the bare `figlet` specifier and there is no bundler; fonts are lazy-loaded per name (`"ANSI Shadow"` = `node_modules/figlet/importable-fonts/ANSI Shadow.js`).
-- **CSS stays flat in `css/`.** JS sets `--icon-url: url('../assets/...')`, so moving a stylesheet into a subfolder can break icon paths. `index.html` link order is the cascade order: add new files in the right spot.
+- **`index.html` link order is the cascade order:** add a new stylesheet in the right spot.
+- **Comment sparingly:** only for a non-obvious why (a constraint, a coupling, a workaround), never to restate the code.
 - The site must be served over HTTP (`npm run dev`). ES modules don't load from `file://`.
 
 ## Running Locally
@@ -103,7 +108,7 @@ This project uses the global opencode workflow (`~/.config/opencode/AGENTS.md`):
 
 ## Commands
 - **Run:** `npm run dev` (http://localhost:8000)
-- **Test:** `npm run smoke` (headless Chromium: opens every window, drives Paint/Notepad/Calculator/Explorer/GD/Hub, fails on any console error). Screenshots go to `scripts/.smoke-out/latest`.
-  - Visual regression: run `SMOKE_OUT=baseline npm run smoke` before a change, `npm run smoke` after it, then `node scripts/compare-shots.mjs`. The tray clock, GD canvas animation and autoplay videos differ between runs; anything else is a real change.
+- **Test:** `npm run smoke` (headless Chromium: opens every window, drives Paint/Notepad/Calculator/Explorer/GD/Terminal, fails on any console error). Screenshots go to `scripts/.smoke-out/latest`. Add new checks as a suite in `scripts/smoke/suites/` and register it in `scripts/smoke/index.mjs`.
+  - Visual regression: run `SMOKE_OUT=baseline npm run smoke` before a change, `npm run smoke` after it, then `node scripts/compare-shots.mjs`. The tray clock and GD canvas animation differ between runs; anything else is a real change. `SMOKE_ROOT=<dir>` runs the suite against another checkout (e.g. a `git worktree` of the previous commit) to build a comparable baseline.
   - If Chromium fails with `libnspr4.so` / `libnss3.so` missing, run `sudo npx playwright install-deps chromium` once.
 - **Verify:** `npm run smoke`, then load the page in a browser and exercise the changed app/window; check the browser console for errors

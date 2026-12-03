@@ -1,6 +1,6 @@
-# Paint (`js/apps/paint/`)
+# Paint (`src/apps/paint/`)
 
-MS Paint clone in the `#window-paint` window. Markup: `index.html` (`id="window-paint"`). Styles: `css/app-paint.css`.
+MS Paint clone in the `#window-paint` window. Markup: `template.js`. Styles: `paint.css`.
 
 ## Files
 
@@ -11,6 +11,7 @@ MS Paint clone in the `#window-paint` window. Markup: `index.html` (`id="window-
 | `tools.js` | Per-tool helpers: `strokeConfig`, `airbrushSpray`, `drawShape`, `floodFill`, `startTextInput`, selection marquee (`pointInSelection`, `finalizeMarquee`), polygon and curve helpers |
 | `pointer.js` | `initPaintPointer()`: `pointerdown`/`move`/`up`/`dblclick` on the overlay, dispatching on `S.activeTool` |
 | `image-ops.js` | Menu actions on the whole image: `clearCanvas`, `savePaintImage`, `selectAll`, flips, `rotate90`, `invertColors` |
+| `template.js` | Window markup; the `MENUS`, `TOOLS` and `SWATCHES` arrays generate the menu bar, toolbox and palette |
 | `index.js` | `initPaint()`: ResizeObserver, toolbox buttons, palette swatches, Clear button, menu bar; calls `initPaintPointer()` |
 
 Imports flow `state → canvas → tools → pointer`, and `state/canvas → image-ops`, with `index` importing everything. Keep it acyclic.
@@ -34,7 +35,7 @@ ES module imports are read-only bindings, so a module-level `let` can't be reass
 
 ## Adding a tool
 
-1. Add a `.paint__tool` button with `data-paint-tool="name"` in `index.html`.
+1. Add the tool to `TOOLS` in `template.js`.
 2. Put the drawing logic in `tools.js`.
 3. Handle `S.activeTool === 'name'` in the relevant handlers in `pointer.js`.
 4. If the tool keeps in-progress state, add it to `S` and reset it in `resetInteractionState()` (`canvas.js`).
