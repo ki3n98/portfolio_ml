@@ -4,7 +4,7 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Mockup B · CRT power-on — per-command animation (CRT direction)</title>
-<link rel="stylesheet" href="../css/terminal-hub.css" />
+<link rel="stylesheet" href="../src/apps/terminal/terminal.css" />
 <script type="importmap">{"imports":{
   "figlet": "../node_modules/figlet/dist/figlet.mjs",
   "figlet/importable-fonts/": "../node_modules/figlet/importable-fonts/"
@@ -32,9 +32,6 @@
   .replay:hover { color: #000; background: var(--ph); }
   .term__crt.running .term__caret { display: none; }
 
-  /* CRT power-on: whole screen content collapses to a 2px bright line,
-     then expands back up with brief flickers. The bright line is a real
-     element so it shows even on the first (empty) load. */
   .term__screen.crt-power {
     animation: crt-power 1.05s ease-in-out 1;
     transform-origin: center center;
@@ -132,9 +129,6 @@ async function banner(str, font = 'ANSI Shadow') {
   }
 }
 
-// Real numbers, as computed in js/apps/portfolio-hub/terminal.js:
-// awardCount = projects matching /best|award/ (3) + 1; projects excludes "Hire Me" (4);
-// positions = experience entries (2); tools = SKILL_GROUPS skills sum (37).
 const AWARDS = 4, PROJECTS = 4, POSITIONS = 2;
 
 const HELP = [
@@ -219,7 +213,7 @@ function trigger(cmd, { reset = false } = {}) {
   if (reset) screenEl.innerHTML = '';
   screenEl.classList.remove('crt-power');
   crt.classList.remove('running');
-  void screenEl.offsetWidth; // restart the animation even if re-triggering mid-frame
+  void screenEl.offsetWidth;
   input.blur();
 
   if (prefersReducedMotion()) {

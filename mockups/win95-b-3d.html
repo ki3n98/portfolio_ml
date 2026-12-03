@@ -5,7 +5,6 @@
 <title>Mockup 95-B · 3D Showtime — C:\Kien_Pham</title>
 <link rel="stylesheet" href="win95-chrome.css" />
 <style>
-/* ===== 95-B "3D Showtime": the Plus! Eye Candy look — extruded text, dither ===== */
 .content {
   background:
     repeating-conic-gradient(#0A1A4A 0% 25%, #000080 0% 50%) 0 0 / 4px 4px,
@@ -16,7 +15,6 @@
 .rainbow { display: flex; height: 7px; border: 1px solid #000; }
 .rainbow i { display: block; height: 100%; }
 
-/* hero */
 .hero { display: flex; gap: 12px; align-items: center; padding: 4px 2px 10px; }
 .hero__pic {
   width: 72px; height: 72px; object-fit: cover; flex-shrink: 0; background: #fff;
@@ -33,7 +31,6 @@
 .badge--cy { background: #00FFFF; border-color: #B0FFFF #008080 #008080 #B0FFFF; }
 .badge--wt { background: #C0C0C0; border-color: #EFEFEF #000 #000 #EFEFEF; }
 
-/* the showpiece: extruded 3D title over the demo, Eye Candy "3D Files" style */
 .show { margin-top: 4px; padding: 10px; border: 2px groove #3A3A6A; background: rgba(0,0,0,.35); }
 .show__head { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; margin-bottom: 8px; }
 .show__title {
@@ -61,7 +58,6 @@
 .btn95--go { color: #fff; background: #008000; border-color: #80FF80 #003000 #003000 #80FF80; }
 .show__pos { margin-left: auto; font-size: 11px; color: #CFE2FF; }
 
-/* marquee, because it would be a crime to do a 95 mockup without one */
 .ticker {
   overflow: hidden; margin: 10px 0 0; padding: 4px 0; background: #000;
   border: 1px solid; border-color: #808080 #fff #fff #808080;
@@ -69,7 +65,6 @@
 .ticker span { display: inline-block; white-space: nowrap; font-size: 11.5px; color: #00FF00; padding-left: 100%; animation: roll 26s linear infinite; }
 @keyframes roll { to { transform: translateX(-100%); } }
 
-/* filmstrip */
 .strip { display: flex; gap: 6px; margin-top: 9px; }
 .strip button {
   flex: 1 1 0; min-width: 0; padding: 0; cursor: pointer; background: #000; position: relative;
@@ -80,7 +75,6 @@
 .strip button:hover { opacity: .85; }
 .strip button[aria-current="true"] { opacity: 1; border-color: #FFFF00; }
 
-/* gray panels for the rest, so the page still reads */
 .grp { margin: 16px 0 0; padding: 10px 12px 13px; background: #C0C0C0; color: #000; border: 2px groove #DFDFDF; }
 .grp__legend { float: left; margin: 0 0 0 6px; padding: 0 6px; background: #C0C0C0; font-size: 13px; font-weight: 700; }
 .grp::after { content: ''; display: block; clear: both; }

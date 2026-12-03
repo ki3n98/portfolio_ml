@@ -1,10 +1,7 @@
-// Win95-*flavoured* mockup harness. Shares the real data with the XP mockups but
-// borrows only the aesthetic (bevels, palette, chunky type), not literal chrome.
-// Open mockups/win95-*.html over http://localhost:8000/mockups/.
 
-import { PORTFOLIO_EXPERIENCE } from '../js/data/experience.js';
-import { SKILL_GROUPS } from '../js/data/skills.js';
-import { PORTFOLIO_PROJECTS } from '../js/data/projects.js';
+import { PORTFOLIO_EXPERIENCE } from '../src/data/experience.js';
+import { SKILL_GROUPS } from '../src/data/skills.js';
+import { PORTFOLIO_PROJECTS } from '../src/data/projects.js';
 
 export const A = '..';
 export const projects = PORTFOLIO_PROJECTS.filter(p => p.title !== 'Hire Me');
@@ -16,7 +13,6 @@ export { esc };
 
 export const RAINBOW = ['#FF0000', '#FF8000', '#FFFF00', '#00FF00', '#00FFFF', '#0000FF', '#8000FF'];
 
-/** Rainbow accent bar — the single most recognisable 95 graphic. */
 export function rainbow(cls = 'rainbow') {
   const n = RAINBOW.length;
   return `<span class="${cls}" aria-hidden="true">${RAINBOW.map((c, i) =>
@@ -78,10 +74,6 @@ const paneList = items => items.map(i => i[0] === 'sep'
   ? '<div class="pane__sep"></div>'
   : `<button class="pane__link"><img src="${A}/assets/icons/${i[0]}" alt="" />${i[1]}</button>`).join('');
 
-/**
- * Frame in the chosen flavour. `opts.flavour` = 'classic' | 'showtime' | 'dialog'.
- * `opts.paneExtra` injects flavour-specific content into the task pane.
- */
 export function frame(opts) {
   const pane = opts.pane ?? `
     <div class="pane__section"><button class="pane__head">Quick Links</button>
@@ -141,10 +133,6 @@ export function mount(variant, inner, opts = {}) {
   });
 }
 
-/**
- * CSS "3D objects" extrusion (the Plus! Eye Candy effect) without an image:
- * returns a text-shadow stack for `depth` px of hard extrusion.
- */
 export function extrude(depth = 8, face = '#C0C0C0', side = '#000080') {
   const layers = [];
   for (let i = 1; i <= depth; i++) layers.push(`${i}px ${i}px 0 ${side}`);

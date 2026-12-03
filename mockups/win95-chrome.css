@@ -1,7 +1,3 @@
-/* ==========================================================================
-   Mockup harness: hand-written Windows 95 chrome (gray bevels, MS Sans Serif).
-   Self-contained so variants can be opened over http with no app CSS linked.
-   ========================================================================== */
 :root {
   --w95-face: #C0C0C0;
   --w95-light: #DFDFDF;
@@ -22,7 +18,6 @@
 html, body { margin: 0; height: 100%; font-family: var(--w95-font); font-size: 11px; background: var(--w95-desktop); }
 body { display: flex; flex-direction: column; overflow: hidden; color: #000; }
 
-/* bevel primitives ------------------------------------------------------- */
 .bRaised  { border: 1px solid; border-color: var(--w95-white) var(--w95-dark) var(--w95-dark) var(--w95-white); box-shadow: inset 1px 1px 0 var(--w95-light), inset -1px -1px 0 var(--w95-shadow); }
 .bSunken  { border: 1px solid; border-color: var(--w95-shadow) var(--w95-white) var(--w95-white) var(--w95-shadow); box-shadow: inset 1px 1px 0 var(--w95-dark), inset -1px -1px 0 var(--w95-light); }
 .bGroove  { border: 2px solid; border-color: var(--w95-shadow) var(--w95-white) var(--w95-white) var(--w95-shadow); }
@@ -43,7 +38,6 @@ body { display: flex; flex-direction: column; overflow: hidden; color: #000; }
   overflow: hidden;
 }
 
-/* title bar -------------------------------------------------------------- */
 .tb {
   flex-shrink: 0; display: flex; align-items: center; justify-content: space-between;
   gap: .5rem; padding: 3px 3px 3px 5px; margin-bottom: 3px;
@@ -62,12 +56,10 @@ body { display: flex; flex-direction: column; overflow: hidden; color: #000; }
 }
 .tb__btn:active { border-color: var(--w95-dark) var(--w95-white) var(--w95-white) var(--w95-dark); }
 
-/* menu bar --------------------------------------------------------------- */
 .menubar { flex-shrink: 0; display: flex; align-items: center; gap: .05rem; padding: 2px 3px; font-size: 11px; margin-bottom: 3px; }
 .menubar span { padding: 2px 7px; }
 .menubar span:hover { background: var(--w95-title-1); color: #fff; }
 
-/* address / toolbar row -------------------------------------------------- */
 .addrbar {
   flex-shrink: 0; display: flex; align-items: center; gap: 5px;
   padding: 3px 4px; margin-bottom: 3px; font-size: 11px;
@@ -87,10 +79,8 @@ body { display: flex; flex-direction: column; overflow: hidden; color: #000; }
 }
 .addrbar__field img { width: 16px; height: 16px; image-rendering: pixelated; }
 
-/* body split ------------------------------------------------------------- */
 .hubbody { flex: 1 1 auto; min-height: 0; display: flex; gap: 3px; }
 
-/* the 95 left pane: flat gray with a "Details" sunken box (no Luna gradient) */
 .pane {
   flex-shrink: 0; width: 196px; padding: 4px; overflow-y: auto;
   background: var(--w95-face);
@@ -128,7 +118,6 @@ body { display: flex; flex-direction: column; overflow: hidden; color: #000; }
   box-shadow: inset 1px 1px 0 var(--w95-dark);
 }
 
-/* status bar ------------------------------------------------------------- */
 .statusbar {
   flex-shrink: 0; display: flex; align-items: center; gap: 3px; padding: 3px; margin-top: 3px; font-size: 11px;
   background: var(--w95-face);
@@ -139,7 +128,6 @@ body { display: flex; flex-direction: column; overflow: hidden; color: #000; }
 }
 .statusbar span:first-child { flex: 1 1 auto; }
 
-/* taskbar ---------------------------------------------------------------- */
 .taskbar {
   flex-shrink: 0; height: 30px; display: flex; align-items: center; gap: 4px; padding: 3px 4px;
   background: var(--w95-face);
@@ -166,7 +154,6 @@ body { display: flex; flex-direction: column; overflow: hidden; color: #000; }
   border: 1px solid; border-color: var(--w95-shadow) var(--w95-white) var(--w95-white) var(--w95-shadow);
 }
 
-/* shared content vocabulary --------------------------------------------- */
 .h-name { margin: 0; font-size: 21px; font-weight: 700; letter-spacing: -.01em; }
 .h-role { margin: 2px 0 6px; font-weight: 700; font-size: 12px; color: var(--w95-title-1); }
 .h-bio { margin: 0 0 4px; font-size: 12px; line-height: 1.5; max-width: 82ch; }

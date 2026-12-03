@@ -5,7 +5,6 @@
 <title>Mockup B · Media Center carousel — C:\Kien_Pham</title>
 <link rel="stylesheet" href="chrome.css" />
 <style>
-/* ===== Variant B — "Windows Media Center": dark cinematic content area ===== */
 .content {
   background:
     repeating-linear-gradient(to bottom, rgba(255,255,255,.025) 0 1px, transparent 1px 3px),
@@ -13,7 +12,6 @@
   color: #E6EDF9;
 }
 
-/* hero: identity on dark, silver-blue */
 .hero { display: flex; gap: 1.1rem; align-items: center; padding-bottom: .9rem; border-bottom: 1px solid rgba(166,202,240,.28); }
 .hero__pic {
   width: 78px; height: 78px; object-fit: cover; border-radius: 50%;
@@ -25,7 +23,6 @@
 .hero .h-edu { color: #8FA6CB; }
 .hero__proof { display: flex; flex-wrap: wrap; gap: .45rem; margin-top: .5rem; }
 
-/* glowing proof pills */
 .glow {
   display: inline-flex; align-items: center; gap: .35rem;
   padding: .18rem .6rem; font-size: .74rem; font-weight: 700;
@@ -46,7 +43,6 @@
 }
 .sec__head .count { text-transform: none; letter-spacing: 0; color: #8FA6CB; }
 
-/* ---------- featured carousel ---------- */
 .feature { margin-top: .5rem; }
 .feature__stage {
   position: relative; aspect-ratio: 16/7; max-height: 46vh;
@@ -81,7 +77,6 @@
 .feature__arrow:hover { background: rgba(60,130,255,.6); }
 .feature__arrow--prev { left: 8px; } .feature__arrow--next { right: 8px; }
 
-/* filmstrip */
 .strip { display: flex; gap: .5rem; margin-top: .55rem; }
 .strip__thumb {
   flex: 1 1 0; min-width: 0; position: relative; padding: 0; cursor: pointer;
@@ -97,7 +92,6 @@
 .strip__thumb:hover { opacity: .9; }
 .strip__thumb[aria-current="true"] { opacity: 1; border-color: #9EC4FF; box-shadow: 0 0 14px rgba(120,180,255,.7); }
 
-/* dark tiles grid below the carousel */
 .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(230px,100%),1fr)); gap: .8rem; }
 .card {
   border: 1px solid #2E4B76; border-radius: 5px; overflow: hidden; cursor: pointer;
@@ -112,7 +106,6 @@
 .card .lnk { color: #9EC4FF; }
 .card .medal, .xp-job .medal { background: rgba(255,213,79,.14); border-color: rgba(255,213,79,.55); color: #FFE9A0; }
 
-/* experience on dark */
 .xp-job { border: 1px solid transparent; border-radius: 4px; }
 .xp-job:hover { background: rgba(120,180,255,.09); border-color: rgba(126,178,255,.4); }
 .xp-job__org { color: #fff; }
@@ -151,7 +144,6 @@ const hero = `
   </div>
 </header>`;
 
-/* --- carousel --- */
 const stage = (p, i) => `
   <div class="feature__stage" data-slide="${i}" ${i ? 'hidden' : ''}>
     ${vid(p, '', 'autoplay muted loop playsinline')}
@@ -222,7 +214,6 @@ mount('B \u00b7 Media Center carousel', hero + carousel + exp + grid + skills, {
   status: 'Featured work carousel \u00b7 use \u2190 \u2192 or the filmstrip',
 });
 
-// carousel behaviour
 let cur = 0;
 const slides = [...document.querySelectorAll('[data-slide]')];
 const thumbs = [...document.querySelectorAll('[data-go]')];

@@ -1,11 +1,9 @@
-// Mockup harness: real portfolio data + the shared XP chrome, so every variant
-// shows real content. Open mockups/<variant>.html in a browser (file:// is fine).
 
-import { PORTFOLIO_EXPERIENCE } from '../js/data/experience.js';
-import { SKILL_GROUPS } from '../js/data/skills.js';
-import { PORTFOLIO_PROJECTS } from '../js/data/projects.js';
+import { PORTFOLIO_EXPERIENCE } from '../src/data/experience.js';
+import { SKILL_GROUPS } from '../src/data/skills.js';
+import { PORTFOLIO_PROJECTS } from '../src/data/projects.js';
 
-export const A = '..'; // asset root relative to mockups/
+export const A = '..';
 export const projects = PORTFOLIO_PROJECTS.filter(p => p.title !== 'Hire Me');
 export const experience = PORTFOLIO_EXPERIENCE;
 export const skillGroups = SKILL_GROUPS;
@@ -13,13 +11,11 @@ export const skillGroups = SKILL_GROUPS;
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 export { esc };
 
-/** Video element for a project; YouTube-only projects fall back to a still card. */
 export function vid(p, cls = '', attrs = '') {
   if (p.mediaSrc && p.mediaType === 'Video') {
     return `<span class="vidbox ${cls}"><video src="${A}/${p.mediaSrc.replace(/^assets\//, 'assets/')}" muted loop playsinline preload="metadata" ${attrs}></video>`
       + `<span class="vidbox__tag">DEMO</span><span class="vidbox__play">&#9654;</span></span>`;
   }
-  // YouTube embed in the real app; mockups use a labelled stand-in so they work offline
   return `<span class="vidbox ${cls}" style="background:linear-gradient(140deg,#12224a,#2b5ea8 60%,#0d1b3a);display:grid;place-items:center">`
     + `<span style="color:#cfe0ff;font-size:.75rem;text-align:center;padding:1rem">${esc(p.mediaText || p.title)}<br><span style="opacity:.65">(YouTube demo in the real app)</span></span>`
     + `<span class="vidbox__tag">DEMO</span><span class="vidbox__play">&#9654;</span></span>`;
@@ -29,7 +25,6 @@ export function medal(p) {
   return p.award ? `<span class="medal">${esc(p.award)}</span>` : '';
 }
 
-/** Compact experience row: one-line hook + expandable bullets. */
 export function jobCard(e, maxBullets = 2) {
   const hook = e.context || stripTags(e.bullets[0]);
   return `<article class="xp-job">
@@ -84,10 +79,6 @@ const PANE = `
     </div>
   </div>`;
 
-/**
- * Full window frame. `opts.inner` is the content-area markup,
- * `opts.pane` replaces the left task pane, `opts.status` the status text.
- */
 export function frame(opts) {
   return `
 <div class="stage">

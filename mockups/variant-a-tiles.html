@@ -5,9 +5,7 @@
 <title>Mockup A · Explorer Tiles view — C:\Kien_Pham</title>
 <link rel="stylesheet" href="chrome.css" />
 <style>
-/* ===== Variant A — "Luna Native": stay 100% XP, use Explorer Tiles ===== */
 
-/* hero band: the Luna blue task-pane header, instead of plain black-on-white */
 .hero {
   display: flex; gap: 1rem; align-items: flex-start;
   padding: 1rem 1.1rem;
@@ -30,7 +28,6 @@
 .hero .medal { box-shadow: inset 0 1px 0 #fff, 0 1px 3px rgba(10,36,106,.35); }
 .hero__proof { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .55rem; }
 
-/* proof row: XP task-pane callout style */
 .proof { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: .8rem; }
 .proof__cell {
   flex: 1 1 210px; display: flex; gap: .55rem; align-items: flex-start;
@@ -43,14 +40,12 @@
 .proof__cell span { font-size: .74rem; color: #444; line-height: 1.35; }
 .proof__cell img { width: 26px; height: 26px; flex-shrink: 0; }
 
-/* compressed experience */
 .xp-job { border: 1px solid transparent; border-radius: 3px; }
 .xp-job:hover { background: #F3F8FF; border-color: #CBE4FB; }
 .xp-job__more summary { font-size: .76rem; color: var(--xp-link); cursor: pointer; }
 .xp-job__more ul { margin: .35rem 0 0; padding-left: 1.1rem; font-size: .78rem; line-height: 1.45; }
 .xp-job__more li { margin-bottom: .2rem; }
 
-/* --- Tiles view (Windows' "Tiles" layout: thumbnail + property rows) --- */
 .tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(260px,100%),1fr)); gap: .9rem; }
 .tile {
   padding: 0; border: 1px solid #C5D7EF; border-radius: 4px; overflow: hidden;
@@ -67,7 +62,6 @@
 .tile__props dt, .tile__props .k { flex: 0 0 62px; color: #7A7A7A; }
 .tile__links { display: flex; flex-wrap: wrap; gap: .1rem .7rem; margin-top: .45rem; }
 
-/* skills */
 .sk-group { display: flex; gap: .7rem; align-items: baseline; margin-bottom: .45rem; }
 .sk-name { flex: 0 0 128px; font-size: .78rem; font-weight: 700; color: #555; }
 .chips.sk { gap: .3rem; }

@@ -4,7 +4,7 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Mockup A · DOS loader — per-command animation (DOS direction)</title>
-<link rel="stylesheet" href="../css/terminal-hub.css" />
+<link rel="stylesheet" href="../src/apps/terminal/terminal.css" />
 <script type="importmap">{"imports":{
   "figlet": "../node_modules/figlet/dist/figlet.mjs",
   "figlet/importable-fonts/": "../node_modules/figlet/importable-fonts/"
@@ -97,9 +97,6 @@ async function banner(str, font = 'ANSI Shadow') {
   }
 }
 
-// Real numbers, as computed in js/apps/portfolio-hub/terminal.js:
-// awardCount = projects matching /best|award/ (3) + 1; projects excludes "Hire Me" (4);
-// positions = experience entries (2); tools = SKILL_GROUPS skills sum (37).
 const AWARDS = 4, PROJECTS = 4, POSITIONS = 2;
 
 const HELP = [

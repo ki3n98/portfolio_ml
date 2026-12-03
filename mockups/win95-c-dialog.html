@@ -5,7 +5,6 @@
 <title>Mockup 95-C · Tabbed dialog — C:\Kien_Pham</title>
 <link rel="stylesheet" href="win95-chrome.css" />
 <style>
-/* ===== 95-C "Tabbed dialog": projects as Property sheets, the 95 control set ===== */
 .rainbow { display: flex; height: 6px; border: 1px solid var(--w95-shadow); }
 .rainbow i { display: block; height: 100%; }
 
@@ -32,7 +31,6 @@
 .job__more summary { font-size: 11px; color: var(--w95-link); cursor: pointer; }
 .job__more ul { margin: 5px 0 0; padding-left: 18px; font-size: 11.5px; line-height: 1.5; }
 
-/* master list, styled like a 95 list view */
 .split { display: flex; gap: 10px; align-items: flex-start; }
 .list { flex: 0 0 40%; min-width: 0; background: #fff; padding: 2px;
   border: 1px solid; border-color: var(--w95-shadow) var(--w95-white) var(--w95-white) var(--w95-shadow);
@@ -50,7 +48,6 @@
 .row__s { display: block; font-size: 10.5px; color: #666; }
 .row__pin { margin-left: auto; font-size: 10px; opacity: .7; }
 
-/* the property sheet */
 .sheet { flex: 1 1 60%; min-width: 0; position: sticky; top: 0; background: var(--w95-face);
   border: 1px solid; border-color: var(--w95-white) var(--w95-dark) var(--w95-dark) var(--w95-white);
   box-shadow: inset 1px 1px 0 var(--w95-light), inset -1px -1px 0 var(--w95-shadow), 3px 3px 0 rgba(0,0,0,.25); }
@@ -80,7 +77,6 @@
 .kv div { display: flex; gap: 8px; padding: 2px 0; border-bottom: 1px dotted #A0A0A0; }
 .kv .k { flex: 0 0 74px; color: #555; }
 
-/* 95 meters for the benchmark tab */
 .meter { margin: 0 0 7px; }
 .meter__label { display: flex; justify-content: space-between; font-size: 11px; margin-bottom: 2px; }
 .meter__track { position: relative; height: 16px; padding: 2px; background: #fff; overflow: hidden;
@@ -112,7 +108,7 @@
 <body>
 <script type="module">
 import { mount, projects, experience, skillRow, vid, esc } from './win95-common.js';
-import { PROJECT_DETAILS } from '../js/data/project-details.js';
+import { PROJECT_DETAILS } from '../src/data/project-details.js';
 
 const hero = `
 <header class="hero">

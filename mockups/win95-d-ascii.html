@@ -4,19 +4,15 @@
 <meta charset="utf-8" />
 <title>Mockup 95-D · ASCII &amp; text animations — C:\Kien_Pham</title>
 <link rel="stylesheet" href="win95-chrome.css" />
-<!-- Mockup only: browsers have no node resolution, so map the bare "figlet" specifier
-     to the vendored file. The shipped site would bundle it, or inline the banners. -->
 <script type="importmap">{"imports":{
   "figlet": "../node_modules/figlet/dist/figlet.mjs",
   "figlet/importable-fonts/": "../node_modules/figlet/importable-fonts/"
 }}</script>
 <style>
-/* ===== 95-D "ASCII": Windows 95 body, DOS/prompt voice, ASCII art + text motion ===== */
 :root { --dos: #00FF00; --dos-dim: #0a8f0a; --mono: "Courier New", Courier, monospace; }
 .rainbow { display: flex; height: 6px; border: 1px solid var(--w95-shadow); }
 .rainbow i { display: block; height: 100%; }
 
-/* DOS banner ------------------------------------------------------------- */
 .banner {
   background: #000; padding: 12px 14px 10px; overflow-x: auto;
   border: 1px solid; border-color: var(--w95-shadow) var(--w95-white) var(--w95-white) var(--w95-shadow);
@@ -43,7 +39,6 @@
 .badges { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
 .badges .medal { background: #FFFFCC; }
 
-/* marquee (ASCII banner, scrolling) -------------------------------------- */
 .marquee {
   margin-top: 10px; overflow: hidden; background: #000; padding: 5px 0;
   border: 1px solid; border-color: var(--w95-shadow) var(--w95-white) var(--w95-white) var(--w95-shadow);
@@ -56,7 +51,6 @@
 .grp__legend { float: left; margin: 0 0 0 6px; padding: 0 6px; background: #fff; font-size: 13px; font-weight: 700; }
 .grp::after { content: ''; display: block; clear: both; }
 
-/* project: ASCII title + video + dos-style write-up ---------------------- */
 .proj { display: grid; grid-template-columns: minmax(0, 1fr) minmax(240px, 340px); gap: 12px;
   padding: 12px 10px; border: 1px solid transparent; }
 .proj + .proj { border-top: 1px dotted #A0A0A0; }
@@ -77,7 +71,6 @@
 }
 .btn95--go { font-weight: 700; }
 
-/* screensaver overlay ---------------------------------------------------- */
  saver, #screensaver { position: fixed; inset: 0; z-index: 99; background: #000; cursor: pointer; }
 #screensaver[hidden] { display: none; }
 #screensaver .fly {
@@ -122,7 +115,6 @@
 import { mount, projects, experience, skillRow, vid, esc } from './win95-common.js';
 import { figletReady as FL, trimBanner, scramble, scrambleBanner, type, progress, BALL, anyFont, ALL_FONTS } from './ascii.js';
 
-/* ---- ASCII banner hero ---- */
 const banner = `
 <div class="banner">
   <pre id="name"></pre>
@@ -146,13 +138,11 @@ const hero = `
   </div>
 </div>`;
 
-/* ---- ASCII marquee of the project names ---- */
 const marquee = `<div class="marquee"><pre id="marquee"></pre></div>`;
 FL.text(projects.map(p => p.title).join('   \u2502   '), 'Small').then(b => {
   document.getElementById('marquee').textContent = trimBanner(b);
 });
 
-/* ---- projects: each title rendered as ASCII art ---- */
 const projHtml = projects.map((p, i) => `
   <article class="proj" data-proj="${i}">
     <div>
@@ -212,8 +202,6 @@ mount('95 D \u00b7 ASCII + animations', banner + hero + marquee + grp + exp + sk
 
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-/* banner: ASCII name + loading bar + typed prompt */
-/* ---- switchable banner font (all 335 FIGlet fonts, lazy-loaded) ---- */
 const nameEl = document.getElementById('name');
 const fontInput = document.getElementById('fontInput');
 const els = { banner: document.getElementById('name'), titles: [...document.querySelectorAll('[data-ascii]')] };
@@ -249,7 +237,6 @@ if (reduce) {
 type(document.getElementById('prompt'),
   'C:\\Kien_Pham> whoami  ->  data scientist, NLP + computer vision', { speed: reduce ? 0 : 22 });
 
-/* rotating one-liner */
 const PHRASES = [
   'embedding -> classifier at Thomson Reuters Special Services',
   '86 text models benchmarked, recall 0.620 -> 0.795',
@@ -266,7 +253,6 @@ let ci = 0;
   type(cyc, '> ' + t, { speed: 16, then: () => { ci++; setTimeout(loop, 2200); } });
 })();
 
-/* scramble a project's ASCII title when it scrolls into view */
 const titles = [];
 document.querySelectorAll('[data-ascii]').forEach((el, i) => {
   FL.text(projects[i].title, saved.title).then(b => { titles[i] = trimBanner(b); el.textContent = titles[i]; });
@@ -275,7 +261,6 @@ document.querySelectorAll('[data-ascii]').forEach((el, i) => {
     entries.forEach(en => {
       if (!en.isIntersecting) return;
       ob.disconnect();
-      // ASCII Marquee churn on the plain title, then snap to the FIGlet banner
       const plain = document.createElement('span');
       el.textContent = '';
       el.appendChild(plain);
@@ -286,7 +271,6 @@ document.querySelectorAll('[data-ascii]').forEach((el, i) => {
   ob.observe(el.closest('.proj'));
 });
 
-/* bouncing-text screensaver, the classic */
 const saver = document.createElement('div');
 saver.id = 'screensaver';
 saver.hidden = true;

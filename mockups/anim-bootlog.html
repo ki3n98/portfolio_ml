@@ -4,7 +4,7 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Mockup · terminal boot-log animation</title>
-<link rel="stylesheet" href="../css/terminal-hub.css" />
+<link rel="stylesheet" href="../src/apps/terminal/terminal.css" />
 <script type="importmap">{"imports":{
   "figlet": "../node_modules/figlet/dist/figlet.mjs",
   "figlet/importable-fonts/": "../node_modules/figlet/importable-fonts/"
@@ -64,7 +64,7 @@
 
 <script type="module">
 import figlet from 'figlet';
-import { escapeHtml } from '../js/utils.js';
+import { escapeHtml } from '../src/shared/utils.js';
 
 const $ = s => document.querySelector(s);
 const screen = $('#term-screen');
@@ -76,7 +76,6 @@ const replayBtn = $('#replay');
 
 const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-// ── Figlet banner ────────────────────────────────────────────────────────────
 async function loadFont(name) {
   for (const candidate of [name, 'Standard']) {
     try {
@@ -92,7 +91,6 @@ const BANNER = fontName
   ? figlet.textSync('KIEN PHAM', { font: fontName }).replace(/[ \t]+$/gm, '').trim()
   : 'KIEN PHAM';
 
-// ── scrollback helpers (mirror the real terminal) ───────────────────────────
 function line(html = '', cls = '') {
   const d = document.createElement('div');
   d.className = 'ln' + (cls ? ' ' + cls : '');
@@ -115,7 +113,6 @@ const dim = s => `<span class="dim">${s}</span>`;
 const hi = s => `<span class="hi">${s}</span>`;
 const echo = cmd => line(`<span class="cmd"><span class="ps1">Terminal&gt;</span> ${escapeHtml(cmd)}</span>`);
 
-// ── content (whoami block + bioBlock, hardcoded numbers per the task) ────────
 function printWhoami() {
   pre(BANNER, 'banner');
   line(`  ${dim('Data Scientist · NLP + computer vision · Southern California')}`);
@@ -150,7 +147,6 @@ function printFinal(cmd) {
   return printUnknown(cmd);
 }
 
-// ── boot-log cascade ────────────────────────────────────────────────────────
 const BOOT_TS = ['0.011', '0.019', '0.027', '0.031', '0.036'];
 const bootLogLines = cmd => [
   `[ 0.004] terminal_hub: ${cmd}`,
@@ -229,7 +225,6 @@ function skipNow() {
   finishRun();
 }
 
-// ── events ───────────────────────────────────────────────────────────────────
 prompt.addEventListener('keydown', e => {
   if (e.key !== 'Enter') return;
   const raw = prompt.value;

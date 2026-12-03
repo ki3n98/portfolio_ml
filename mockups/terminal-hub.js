@@ -1,9 +1,7 @@
-// Mockup: "C:\Kien_Pham" as a working amber CRT terminal.
-// The scrollback IS the landing page; the prompt at the bottom drives it.
 
 import { projects, experience, skillGroups, esc } from './win95-common.js';
-import { PROJECT_DETAILS } from '../js/data/project-details.js';
-import { RESUME_PDF, GITHUB, LINKEDIN } from '../js/apps/portfolio-hub/shared.js';
+import { PROJECT_DETAILS } from '../src/data/project-details.js';
+import { RESUME_PDF, GITHUB, LINKEDIN } from '../src/apps/terminal/state.js';
 import { textAny, scrambleBanner, type, progress, FONT_NAMES } from './ascii.js';
 
 const PS1 = 'C:\\Kien_Pham>';
@@ -23,7 +21,6 @@ const state = { hist: [], hi: -1, bannerFont: 'ANSI Shadow', detailFont: 'Standa
 const bannerEl = $('#banner');
 const bootline = $('#bootline');
 
-// ---------- print helpers -------------------------------------------------
 function line(html = '', cls = '') {
   const d = document.createElement('div');
   d.className = 'ln ' + cls;
@@ -51,7 +48,6 @@ const hi = s => `<span class="hi">${s}</span>`;
 const link = (url, label) => `<a class="ext" href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(label)}</a>`;
 const cmdLink = cmd => `<span class="cmdlink" data-cmd="${esc(cmd)}">${esc(cmd)}</span>`;
 
-// ---------- content blocks ------------------------------------------------
 function bioBlock() {
   line([
     '  Kien Pham            <span class="dim">Data Scientist · NLP + computer vision</span>',
@@ -102,14 +98,12 @@ function skillList() {
   skillGroups.forEach(g => {
     line(`  ${hi(esc(g.name))}`);
     const cells = g.skills.map(([l]) => '  ' + l);
-    // 3 fixed columns so a long name can't shear the rows below it
     for (let i = 0; i < cells.length; i += 3) {
       line('  ' + [0, 1, 2].map(k => `<span class="skcell${k === 2 ? ' skcell--last' : ''}">${esc(cells[i + k] || '')}</span>`).join(''));
     }
   });
 }
 
-// ---------- commands ------------------------------------------------------
 const CMDS = {};
 
 CMDS.help = () => {
@@ -266,7 +260,6 @@ function resolveProject(arg) {
   return projects.findIndex(p => p.title.toLowerCase().startsWith(q));
 }
 
-// ---------- dispatcher ----------------------------------------------------
 async function run(raw) {
   const s = raw.trim();
   if (!s) return echo('');
@@ -292,7 +285,6 @@ async function run(raw) {
   scroll();
 }
 
-// ---------- input ---------------------------------------------------------
 const VERBS = [...new Set([...Object.keys(CMDS), ...Object.keys(ALIASES)])].sort();
 function complete(val) {
   const parts = val.split(/\s+/);
@@ -347,7 +339,6 @@ $('#phspin').addEventListener('click', () => {
 input.addEventListener('focus', () => crt.classList.add('focused'));
 input.addEventListener('blur', () => crt.classList.remove('focused'));
 
-// ---------- boot ----------------------------------------------------------
 const TAGLINES = [
   'embedding → classifier at Thomson Reuters Special Services',
   '86 text models benchmarked · recall 0.620 → 0.795',

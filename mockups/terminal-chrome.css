@@ -1,14 +1,9 @@
-/* ==========================================================================
-   terminal-chrome.css — "C:\Kien_Pham" as an amber CRT terminal.
-   Mockup-only file. Porting target: css/terminal-hub.css + window chrome.
-   ========================================================================== */
 
 :root {
   --mono: "Lucida Console", "Courier New", "DejaVu Sans Mono", monospace;
   --desk: #1d1b16;
 }
 
-/* ----- phosphor palettes (switchable with the `color` command) ---------- */
 [data-ph="amber"] {
   --ph: #FFB000; --ph-bright: #FFD27D; --ph-dim: #A9740A; --ph-faint: #5c4207;
   --ph-accent: #7DFFE0; --ph-warn: #FF7A45;
@@ -37,7 +32,6 @@ body {
   padding: 18px;
 }
 
-/* ----- window ----------------------------------------------------------- */
 .win {
   display: flex; flex-direction: column; height: calc(100vh - 36px);
   max-width: 1180px; margin: 0 auto; min-height: 480px;
@@ -67,7 +61,6 @@ body {
 }
 .win__btn:hover { color: var(--ph-bright); background: var(--btn-hi); }
 
-/* ----- Norton-Commander style function-key bar -------------------------- */
 .keybar {
   display: flex; align-items: center; gap: 2px; flex-shrink: 0;
   padding: 3px 6px; background: var(--screen-2);
@@ -84,10 +77,8 @@ body {
 .keybar .fill { flex: 1; }
 .keybar .hint { color: var(--ph-faint); padding-right: 4px; }
 
-/* ----- the screen ------------------------------------------------------- */
 .crt { position: relative; flex: 1; display: flex; flex-direction: column; min-height: 0; background: var(--screen); }
 
-/* scanlines + grazing beam + vignette; all cosmetic, never interactive */
 .crt::before, .crt::after { content: ''; position: absolute; inset: 0; pointer-events: none; z-index: 3; }
 .crt::before {
   background: repeating-linear-gradient(to bottom,
@@ -116,13 +107,10 @@ body {
 .screen::-webkit-scrollbar-track { background: var(--screen-2); }
 .screen::-webkit-scrollbar-thumb { background: var(--ph-faint); border: 3px solid var(--screen-2); }
 
-/* ----- line classes ----------------------------------------------------- */
 .ln { white-space: pre-wrap; overflow-wrap: anywhere; }
 .screen pre { margin: 0; font: inherit; }
 .ln > pre { white-space: pre-wrap; overflow-wrap: anywhere; }
 .ln p { margin: 2px 0 0; }
-/* items are real DOM blocks, so they wrap normally — .ln's pre-wrap would
-   turn the template's newlines into giant whitespace flex items. */
 .item { display: block; white-space: normal; }
 .dim { color: var(--ph-dim); }
 .faint { color: var(--ph-faint); text-shadow: none; }
@@ -155,7 +143,6 @@ h2.sec::after { content: ''; flex: 1; border-top: 1px solid var(--ph-faint); }
 .gantt .track { flex: 1; white-space: pre; color: var(--ph-dim); letter-spacing: -.06em; }
 .gantt .row:hover .track { color: var(--ph-bright); }
 
-/* links that are commands (click-to-run) */
 a.cmdlink, .cmdlink {
   color: var(--ph-accent); text-decoration: none; cursor: pointer;
   border-bottom: 1px dotted var(--ph-accent);
@@ -164,7 +151,6 @@ a.cmdlink:hover, .cmdlink:hover { background: var(--ph-accent); color: #000; tex
 a.ext { color: var(--ph); text-decoration: none; border-bottom: 1px dotted var(--ph-dim); }
 a.ext:hover { background: var(--ph); color: #000; }
 
-/* ----- banner (fixed masthead: survives `clear`) ------------------------- */
 .masthead { position: relative; z-index: 1; padding: 12px 16px 8px; background: var(--screen); border-bottom: 1px solid var(--ph-faint); }
 .masthead__sub { margin: 6px 0 0; font-size: 12px; line-height: 1.4; white-space: pre-wrap; color: var(--ph-dim); text-shadow: 0 0 5px var(--glow); }
 pre.banner {
@@ -175,7 +161,6 @@ pre.banner {
 .bootbar { margin: 8px 0 0; font-size: 12.5px; white-space: pre; color: var(--ph-dim); }
 .bootbar .pct { color: var(--ph); }
 
-/* ----- project / experience tiles --------------------------------------- */
 .item { padding: 6px 0 7px; border-bottom: 1px solid rgba(255, 255, 255, .05); }
 .item:hover { background: rgba(255, 176, 0, .05); }
 [data-ph="green"] .item:hover { background: rgba(76, 226, 122, .05); }
@@ -201,7 +186,6 @@ ul.bul li::before { content: '· '; color: var(--ph-dim); }
 .skcell::after { content: ' ·'; color: var(--ph-faint); }
 .skcell--last::after { content: ''; }
 
-/* ----- prompt + status bar ---------------------------------------------- */
 .promptbar {
   position: relative; z-index: 1; display: flex; align-items: baseline;
   padding: 6px 16px 8px; background: var(--screen);
@@ -216,7 +200,6 @@ ul.bul li::before { content: '· '; color: var(--ph-dim); }
 }
 .caret { width: 8px; height: 15px; background: var(--ph); animation: blink 1.06s steps(1) infinite; }
 @keyframes blink { 50% { opacity: 0; } }
-/* the fake caret only shows while the input is blurred */
 .crt.focused .caret { display: none; }
 .crt:not(.focused) input { caret-color: transparent; }
 
