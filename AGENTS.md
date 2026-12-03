@@ -46,8 +46,9 @@ Load only the files for the feature you're changing. Window markup for every fea
 | Calculator | `js/apps/calculator.js` | `css/app-calculator.css` |
 | Paint | `js/apps/paint/` (see its `README.md`) | `css/app-paint.css` |
 | Gradient Descent viz | `js/apps/gradient-descent/` (see its `README.md`) | `css/gradient-descent.css`, `css/gradient-descent-overview.css` |
-| Portfolio Hub (`C:\Kien Pham`) | `js/apps/portfolio-hub/` (`index.js`, `terminal.js`, `shared.js`) | `css/terminal-hub.css` |
+| Terminal | `js/apps/portfolio-hub/` (`index.js`, `terminal.js`, `shared.js`, `trss-demo.js`, `trss-engine.js`) | `css/terminal-hub.css` |
 | ASCII/FIGlet banners + text animations | `js/lib/ascii.js` (`textAny`, `scrambleBanner`, `typewriter`, `progress`) | `css/terminal-hub.css` (`.term__banner`, `.term__bootline`) |
+| TRSS pipeline demo (in the terminal) | `js/apps/portfolio-hub/trss-demo.js` (DOM glue), `trss-engine.js` (pure engine) | `css/terminal-hub.css` (`.trss-demo*`) |
 | Win95 theme layer (whole desktop) | — | `css/win95-theme.css` (**must stay last**; re-points `--xp-*` tokens) |
 | Content: projects / experience / skills | `js/data/projects.js`, `js/data/experience.js`, `js/data/skills.js` | — |
 | Theme swap XP ↔ 95 | swap which of `win95-theme.css` `index.html` links last (hub is always terminal-styled) | — |

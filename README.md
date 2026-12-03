@@ -60,7 +60,7 @@ portfolio_ml/
 │   ├── utils.js        # Shared helpers (escapeHtml, isMobile)
 │   ├── data/           # Projects, experience and skills content
 │   ├── desktop/        # Start menu, window manager, drag/resize, tray clock
-│   └── apps/           # Notepad, Paint, Calculator, Explorer/, Gradient Descent/, Portfolio Hub/
+│   └── apps/           # Notepad, Paint, Calculator, Explorer/, Gradient Descent/, Terminal/
 ├── scripts/            # Playwright smoke test + screenshot diff
 ├── assets/
 │   ├── icons/          # Windows-style icons (Windows XP theme)
@@ -91,7 +91,7 @@ portfolio_ml/
 | Calculator | `js/apps/calculator.js` | `css/app-calculator.css` |
 | Paint | `js/apps/paint/` (see its `README.md`) | `css/app-paint.css` |
 | Gradient Descent viz | `js/apps/gradient-descent/` (see its `README.md`) | `css/gradient-descent.css`, `css/gradient-descent-overview.css` |
-| Portfolio Hub (`C:\Kien Pham`) | `js/apps/portfolio-hub/` (`index.js`, `menubar.js`, `shared.js`) | `css/portfolio-hub.css`, `css/portfolio-hub-detail.css` |
+| Terminal | `js/apps/portfolio-hub/` (`index.js`, `menubar.js`, `shared.js`) | `css/portfolio-hub.css`, `css/portfolio-hub-detail.css` |
 | Content: projects / experience / skills | `js/data/projects.js`, `js/data/experience.js`, `js/data/skills.js` | — |
 | Mobile/tablet breakpoints | — | `css/responsive.css` |
 
@@ -153,7 +153,7 @@ The portfolio uses an innovative scroll-based visualization where each project r
 npm run smoke   # headless Chromium smoke test of every window and app
 ```
 
-**Smoke tests** open every window and drive apps (Paint, Notepad, Calculator, Explorer, Gradient Descent, Portfolio Hub), failing on any console error.
+**Smoke tests** open every window and drive apps (Paint, Notepad, Calculator, Explorer, Gradient Descent, Terminal), failing on any console error.
 
 **Visual regression testing** compares screenshots against a baseline:
 1. Before making changes: `SMOKE_OUT=baseline npm run smoke`
@@ -174,7 +174,7 @@ One ES module per feature, each exporting an `initX()` function. See the feature
 - `desktop/` — window management system, start menu, drag/resize, tray clock
 - `apps/` — Notepad, Paint, Calculator, Explorer, contact form, Experience window
 - `apps/gradient-descent/` — gradient descent visualization with scroll-driven project showcase
-- `apps/portfolio-hub/` — the `C:\Kien Pham` landing window
+- `apps/portfolio-hub/` — the `Terminal` landing window
 - `data/` — portfolio content (projects, experience, skills)
 
 #### Events

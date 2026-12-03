@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Mockup · terminal boot-log animation</title>
+<link rel="stylesheet" href="../css/terminal-hub.css" />
+<script type="importmap">{"imports":{
+  "figlet": "../node_modules/figlet/dist/figlet.mjs",
+  "figlet/importable-fonts/": "../node_modules/figlet/importable-fonts/"
+}}</script>
+<style>
+  html, body { height: 100%; margin: 0; }
+  body { background: #050302; display: flex; }
+  .term { flex: 1; min-height: 0; height: 100vh; }
+  .skip {
+    position: absolute; right: 16px; bottom: 40px; z-index: 5;
+    display: none; background: var(--screen); color: var(--ph-dim);
+    border: 1px solid var(--ph-faint); padding: 1px 8px;
+    font: inherit; font-size: 11px; letter-spacing: .1em;
+    cursor: pointer; text-shadow: none;
+  }
+  .skip:hover { color: var(--ph); border-color: var(--ph-dim); }
+  .term__crt.animating .skip { display: inline-block; }
+  .replay {
+    font: inherit; color: var(--ph); background: transparent;
+    border: 1px solid var(--ph-faint); padding: 1px 10px; cursor: pointer;
+    letter-spacing: .08em;
+  }
+  .replay:hover { background: var(--ph); color: #000; }
+  .term .ln.bootlog { opacity: 0; animation: bootlog-in 150ms ease-out forwards; }
+  @keyframes bootlog-in { from { opacity: 0; } to { opacity: 1; } }
+  @media (prefers-reduced-motion: reduce) {
+    .term .ln.bootlog { animation: none; opacity: 1; }
+  }
+</style>
+</head>
+<body>
+<div class="term" id="term" data-ph="amber">
+  <div class="term__crt focused" id="term-crt">
+    <span class="term__beam" aria-hidden="true"></span>
+    <div class="term__masthead">
+      <nav class="term__keybar" aria-label="Function keys">
+        <button type="button" data-key="help"><b>F1</b> Help</button>
+        <button type="button" data-key="clear"><b>F5</b> Clear</button>
+        <span class="fill"></span>
+        <span class="hint">type <b>help</b> ⏎</span>
+      </nav>
+    </div>
+    <main class="term__screen" id="term-screen" aria-live="polite"></main>
+    <div class="term__promptbar">
+      <span class="ps1" id="term-ps1">Terminal&gt;</span>
+      <input id="cmd" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Command" />
+      <span class="term__caret" aria-hidden="true"></span>
+    </div>
+    <button class="skip" id="skip" type="button" title="jump to the final state">skip ›</button>
+  </div>
+  <footer class="term__status">
+    <span class="cell" id="status-cell">loading…</span>
+    <span class="spacer"></span>
+    <button class="replay" id="replay" type="button" title="restart the run">► REPLAY</button>
+  </footer>
+</div>
+
+<script type="module">
+import figlet from 'figlet';
+import { escapeHtml } from '../js/utils.js';
+
+const $ = s => document.querySelector(s);
+const screen = $('#term-screen');
+const crt = $('#term-crt');
+const prompt = $('#cmd');
+const statusCell = $('#status-cell');
+const skipBtn = $('#skip');
+const replayBtn = $('#replay');
+
+const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// ── Figlet banner ────────────────────────────────────────────────────────────
+async function loadFont(name) {
+  for (const candidate of [name, 'Standard']) {
+    try {
+      const mod = await import(`figlet/importable-fonts/${candidate}.js`);
+      figlet.parseFont(candidate, mod.default);
+      return candidate;
+    } catch (err) { /* fall through to the next font */ }
+  }
+  return null;
+}
+const fontName = await loadFont('ANSI Shadow');
+const BANNER = fontName
+  ? figlet.textSync('KIEN PHAM', { font: fontName }).replace(/[ \t]+$/gm, '').trim()
+  : 'KIEN PHAM';
+
+// ── scrollback helpers (mirror the real terminal) ───────────────────────────
+function line(html = '', cls = '') {
+  const d = document.createElement('div');
+  d.className = 'ln' + (cls ? ' ' + cls : '');
+  d.innerHTML = html;
+  screen.appendChild(d);
+  scroll();
+  return d;
+}
+function pre(text, cls = '') {
+  const p = document.createElement('pre');
+  p.className = 'ln' + (cls ? ' ' + cls : '');
+  p.textContent = text;
+  screen.appendChild(p);
+  scroll();
+  return p;
+}
+function scroll() { screen.scrollTop = screen.scrollHeight; }
+const gap = (px = 8) => { const d = line('&nbsp;'); d.style.height = px + 'px'; };
+const dim = s => `<span class="dim">${s}</span>`;
+const hi = s => `<span class="hi">${s}</span>`;
+const echo = cmd => line(`<span class="cmd"><span class="ps1">Terminal&gt;</span> ${escapeHtml(cmd)}</span>`);
+
+// ── content (whoami block + bioBlock, hardcoded numbers per the task) ────────
+function printWhoami() {
+  pre(BANNER, 'banner');
+  line(`  ${dim('Data Scientist · NLP + computer vision · Southern California')}`);
+  gap(4);
+  line([
+    '  M.S. Computer Science, Georgia Tech',
+    '  B.S. Computer Science, CSULB (Dec 2026)',
+  ].join('\n'));
+  line(`  I build machine-learning systems ${dim('— from data to deployment.')}`);
+  gap(4);
+  line(`  ${hi('4 awards')} · ${hi('1 published paper')} (CSU CS Conference 2026) · 5 projects · 4 positions`);
+}
+
+function printHelp() {
+  line(`  ${dim('whoami')}   ${dim('the short version of me')}`);
+  line(`  ${dim('help')}     ${dim('this menu')}`);
+  line(`  ${dim('clear')}    ${dim('wipe the screen')}`);
+}
+
+function printUnknown(cmd) {
+  line(`  '${escapeHtml(cmd)}' is not recognized as an internal or external command,`, 'err');
+  line(`  operable program or batch file.  ${dim('Type')} <a class="cmdlink" href="#" data-cmd="help">help</a>`, 'err');
+}
+
+function printFinal(cmd) {
+  if (cmd === 'help' || cmd === '?') return printHelp();
+  if (cmd === 'clear') {
+    screen.innerHTML = '';
+    return;
+  }
+  if (cmd === 'whoami' || cmd === 'w') return printWhoami();
+  return printUnknown(cmd);
+}
+
+// ── boot-log cascade ────────────────────────────────────────────────────────
+const BOOT_TS = ['0.011', '0.019', '0.027', '0.031', '0.036'];
+const bootLogLines = cmd => [
+  `[ 0.004] terminal_hub: ${cmd}`,
+  `[ ${BOOT_TS[0]}] session: ANSI Shadow`,
+  `[ ${BOOT_TS[1]}] render: banner`,
+  `[ ${BOOT_TS[2]}] print: scrollback`,
+  `[ ${BOOT_TS[3]}] sync: scroll`,
+  `[ ${BOOT_TS[4]}] ready`,
+];
+
+let id = 0;
+let currentCommand = 'whoami';
+let currentCmdStr = 'whoami';
+let pendingTimer = null;
+let bootLines = [];
+let animating = false;
+
+function cancelRun() {
+  id++;
+  if (pendingTimer) { clearTimeout(pendingTimer); pendingTimer = null; }
+  bootLines = [];
+}
+
+function finishRun() {
+  animating = false;
+  crt.classList.remove('animating');
+  statusCell.textContent = 'ready';
+  window.__animDone = true;
+}
+
+function printFinalRun() {
+  echo(currentCommand);
+  printFinal(currentCmdStr);
+}
+
+function trigger(raw) {
+  cancelRun();
+  const myId = id;
+  currentCommand = raw;
+  currentCmdStr = raw.trim().toLowerCase().split(/\s+/)[0];
+
+  window.__triggered = true;
+  window.__animDone = false;
+  statusCell.textContent = 'rendering…';
+
+  const lines = bootLogLines(currentCmdStr);
+  if (reducedMotion() || !currentCmdStr) {
+    for (const l of lines) line(dim(l), 'bootlog');
+    printFinalRun();
+    finishRun();
+    return;
+  }
+
+  animating = true;
+  crt.classList.add('animating');
+  let i = 0;
+  const step = () => {
+    if (myId !== id || !animating) return;
+    if (i >= lines.length) { printFinalRun(); finishRun(); return; }
+    bootLines.push(line(dim(lines[i]), 'bootlog'));
+    i++;
+    pendingTimer = setTimeout(step, 145 + Math.random() * 55);
+  };
+  pendingTimer = setTimeout(step, 250);
+}
+
+function skipNow() {
+  if (!animating) return;
+  const toRemove = bootLines;
+  id++;
+  if (pendingTimer) { clearTimeout(pendingTimer); pendingTimer = null; }
+  bootLines = [];
+  for (const el of toRemove) el.remove();
+  for (const l of bootLogLines(currentCmdStr)) line(dim(l), 'bootlog');
+  printFinalRun();
+  finishRun();
+}
+
+// ── events ───────────────────────────────────────────────────────────────────
+prompt.addEventListener('keydown', e => {
+  if (e.key !== 'Enter') return;
+  const raw = prompt.value;
+  prompt.value = '';
+  if (!raw.trim()) { echo(''); return; }
+  trigger(raw);
+});
+
+skipBtn.addEventListener('click', skipNow);
+replayBtn.addEventListener('click', () => { screen.innerHTML = ''; trigger('whoami'); });
+
+document.querySelectorAll('.term__keybar button').forEach(btn => {
+  btn.addEventListener('click', () => trigger(btn.dataset.key));
+});
+
+screen.addEventListener('click', e => {
+  const link = e.target.closest('.cmdlink');
+  if (link) { e.preventDefault(); trigger(link.dataset.cmd || 'whoami'); }
+});
+
+window.__animDone = false;
+trigger('whoami');
+prompt.focus();
+</script>
+</body>
+</html>

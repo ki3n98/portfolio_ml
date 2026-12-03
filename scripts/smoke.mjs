@@ -202,7 +202,7 @@ try {
   await page.waitForTimeout(100);
 
   // ── [dmenu] Desktop icon store: View / Sort By / Refresh / New / icon menu ─
-  const DEFAULT_LABELS = ['Kien Pham (C:)', 'About Me', 'Experience',
+  const DEFAULT_LABELS = ['Terminal', 'About Me', 'Experience',
     'Gradient Descent.exe', 'Contact', 'Resume.pdf'];
   const DEFAULT_WINDOWS = ['portfolio', 'hero', 'experience', 'projects', 'contact', 'resume'];
   const js = (fn, arg) => page.evaluate(fn, arg);
@@ -270,7 +270,7 @@ try {
   check(same(await js(() => [...document.querySelectorAll('.desktop-icon')].map(el => el.dataset.window || null)), DEFAULT_WINDOWS),
     `dmenu R1 data-window targets ${json(await js(() => [...document.querySelectorAll('.desktop-icon')].map(el => el.dataset.window || null)))}`);
   check(await js(() => [...document.querySelectorAll('.desktop-icon__img')]
-    .every(el => /local-disk|my-computer|briefcase|slideshow|email|resume-pdf/.test(el.style.getPropertyValue('--icon-url')))),
+    .every(el => /terminal|my-computer|briefcase|slideshow|email|resume-pdf/.test(el.style.getPropertyValue('--icon-url')))),
     'dmenu R1 default icons changed');
   check(await viewMode() === 'icons', `dmenu R4 default view is ${await viewMode()}`);
   check(await js(() => getComputedStyle(document.querySelector('.desktop-icon__img')).width) === '32px',
@@ -346,14 +346,14 @@ try {
   await openSubmenu('Sort By');
   await click(subLeaf('sort-name'));
   await page.waitForTimeout(150);
-  check(same(await iconLabels(), ['About Me', 'Contact', 'Experience', 'Gradient Descent.exe', 'Kien Pham (C:)', 'Resume.pdf']),
+  check(same(await iconLabels(), ['About Me', 'Contact', 'Experience', 'Gradient Descent.exe', 'Resume.pdf', 'Terminal']),
     `dmenu R7 sort-name order ${json(await iconLabels())}`);
   await openWallpaperMenu();
   await openSubmenu('Sort By');
   check(await activeSubLabel('Sort By') === 'Name', `dmenu R6 active sort ${await activeSubLabel('Sort By')}`);
   await click(subLeaf('sort-type'));
   await page.waitForTimeout(150);
-  check(same(await iconLabels(), ['About Me', 'Contact', 'Experience', 'Gradient Descent.exe', 'Kien Pham (C:)', 'Resume.pdf']),
+  check(same(await iconLabels(), ['About Me', 'Contact', 'Experience', 'Gradient Descent.exe', 'Terminal', 'Resume.pdf']),
     `dmenu R7 sort-type order ${json(await iconLabels())}`);
   await openWallpaperMenu();
   await openSubmenu('Sort By');
@@ -787,7 +787,7 @@ try {
   check(await page.evaluate(() => document.getElementById('gd-overview-cta').classList.contains('active')), 'GD CTA bar not active after scroll to end');
   await close('projects');
 
-  // Portfolio hub: the terminal (C:\Kien_Pham).
+  // Terminal: the recruiter-facing landing window.
   await open('portfolio');
   await page.waitForTimeout(1500); // let the boot sequence paint
   check(await page.evaluate(() => document.getElementById('term-screen').textContent.includes('change directory')), 'hub terminal help did not print after boot');

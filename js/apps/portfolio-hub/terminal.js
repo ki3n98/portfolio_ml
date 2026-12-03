@@ -1,4 +1,4 @@
-// Portfolio Hub as a working DOS-style terminal (C:\Kien_Pham).
+// Terminal as a working DOS-style terminal (renamed from C:\Kien_Pham).
 // The scrollback IS the landing page; the prompt at the bottom drives it.
 // Ported from mockups/terminal-hub.js.
 
@@ -9,8 +9,9 @@ import { PROJECT_DETAILS } from '../../data/project-details.js';
 import { RESUME_PDF, GITHUB, LINKEDIN } from './shared.js';
 import { escapeHtml } from '../../utils.js';
 import { textAny, scrambleBanner, type, FONT_NAMES, prefersReducedMotion } from '../../lib/ascii.js';
+import { mountTrssDemo, stopTrssDemo } from './trss-demo.js';
 
-const ROOT_PATH = 'C:\\Kien_Pham';
+const ROOT_PATH = 'Terminal';
 const DIRS = ['projects', 'experience', 'skills'];
 const projects = PORTFOLIO_PROJECTS.filter(p => p.includeInOverview !== false);
 const experience = PORTFOLIO_EXPERIENCE;
@@ -180,7 +181,7 @@ CMDS.help = () => {
 };
 
 function rootTable() {
-  line(' Volume in drive C is KIENPHAM');
+  line(' Volume in drive C is TERMINAL');
   line(` Directory of ${escapeHtml(cwdPath())}`);
   gap(2);
   line(`<table class="dir"><tbody>
@@ -323,10 +324,7 @@ CMDS.paper = () => {
   gap(2);
   line(`  ${link('assets/resume/Distracted_Driving_Detection___Kien-2.pdf', 'Read the paper (PDF)')}`);
 };
-CMDS.exp = arg => {
-  if (!arg) return expList();
-  const e = experience[Number(arg) - 1];
-  if (!e) return line('  File not found.', 'err');
+function printExpDetails(e) {
   gap(2);
   line(`  ${hi(escapeHtml(e.org))}  ${dim(escapeHtml(e.dates))}`);
   line(`  ${dim(escapeHtml(e.role))}`);
@@ -335,6 +333,31 @@ CMDS.exp = arg => {
   line(`<ul class="bul">${e.bullets.map(b => `<li>${b}</li>`).join('')}</ul>`);
   if (e.links) { gap(2); line('   ' + e.links.map(([u, l]) => link(u, l)).join('  ')); }
   gap(6);
+}
+
+function playTrssDemo(e) {
+  stopTrssDemo();
+  screen.innerHTML = ''; // clear everything
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  mountTrssDemo(screen, { onDone: () => {
+    printExpDetails(e);
+    // reveal the info below the demo: bring its top to the viewport edge
+    const demo = screen.querySelector('.trss-demo');
+    if (!demo) return;
+    const top = Math.min(demo.offsetHeight, screen.scrollHeight - screen.clientHeight);
+    if (reduced) screen.scrollTop = top;
+    else screen.scrollTo({ top, behavior: 'smooth' });
+  } });
+  if (!reduced) screen.scrollTop = 0;
+}
+
+CMDS.exp = arg => {
+  if (!arg) return expList();
+  const e = experience[Number(arg) - 1];
+  if (!e) return line('  File not found.', 'err');
+  if (e.entry === 'trss') return playTrssDemo(e);
+  stopTrssDemo(); // drop a stale demo instead of leaving it playing
+  return printExpDetails(e);
 };
 CMDS.skills = () => skillList();
 
@@ -384,10 +407,10 @@ CMDS.size = arg => {
   return line(`  Usage: size <n>|+|-`, 'err');
 };
 
-CMDS.clear = () => { screen.innerHTML = ''; line(dim('Screen cleared. Type ' + cmdLink('help') + ' to start over.')); };
+CMDS.clear = () => { stopTrssDemo(); screen.innerHTML = ''; line(dim('Screen cleared. Type ' + cmdLink('help') + ' to start over.')); };
 CMDS.cls = () => CMDS.clear();
 CMDS.history = () => state.hist.forEach((c, i) => line(`  ${pad(i + 1, 2)}  ${escapeHtml(c)}`));
-CMDS.ver = () => line(`  KIENPHAM DOS [Version 1.0.2026] — portfolio build`);
+CMDS.ver = () => line(`  TERMINAL DOS [Version 1.0.2026] — portfolio build`);
 CMDS.date = () => line('  ' + new Date().toLocaleString());
 CMDS.exit = () => line(`  ${dim('There is no exit. There is only the résumé.')}`);
 CMDS.sudo = () => line(`  ${hi('Hiring you is already sudo-approved.')}`);
@@ -502,7 +525,7 @@ let alive = true;
 let timers = [];
 
 async function boot() {
-  line(dim('KIENPHAM DOS [Version 1.0.2026]. (c) Kien Pham. All rights reserved.'));
+  line(dim('TERMINAL DOS [Version 1.0.2026]. (c) Kien Pham. All rights reserved.'));
   gap(2);
   echo('whoami'); await CMDS.whoami();
   gap(4); echo('help'); CMDS.help();

@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Mockup A · DOS loader — per-command animation (DOS direction)</title>
+<link rel="stylesheet" href="../css/terminal-hub.css" />
+<script type="importmap">{"imports":{
+  "figlet": "../node_modules/figlet/dist/figlet.mjs",
+  "figlet/importable-fonts/": "../node_modules/figlet/importable-fonts/"
+}}</script>
+<style>
+  html, body { height: 100%; }
+  body {
+    margin: 0; background: #050302;
+    display: grid; place-items: center;
+    font-family: "Lucida Console", "Courier New", "DejaVu Sans Mono", monospace;
+  }
+  .term { width: min(1120px, 94vw); height: min(820px, 94vh); }
+  .skip {
+    position: absolute; right: 12px; bottom: 46px; z-index: 4;
+    font: inherit; font-size: 11px; letter-spacing: .06em;
+    color: var(--ph-dim); background: transparent;
+    border: 1px solid var(--ph-faint); cursor: pointer; padding: 3px 10px;
+  }
+  .skip:hover { color: var(--ph-bright); border-color: var(--ph-dim); }
+  .replay {
+    font: inherit; font-size: 11.5px; letter-spacing: .08em; cursor: pointer;
+    color: var(--ph); background: transparent; border: 1px solid var(--ph-faint);
+    padding: 1px 12px;
+  }
+  .replay:hover { color: #000; background: var(--ph); }
+  .term__crt.running .term__caret { display: none; }
+  .blk {
+    color: var(--ph-bright);
+    animation: blk-blink .78s steps(1, end) infinite;
+  }
+  @keyframes blk-blink { 50% { opacity: 0; } }
+  .loader { white-space: pre-wrap; }
+  @media (prefers-reduced-motion: reduce) {
+    .blk { animation: none; }
+  }
+</style>
+</head>
+<body>
+<div class="term" data-ph="amber">
+  <div class="term__crt" id="crt">
+    <span class="term__beam" aria-hidden="true"></span>
+    <main class="term__screen" id="screen" aria-live="polite"></main>
+    <div class="term__promptbar">
+      <span class="ps1">Terminal&gt;</span>
+      <input id="cmd" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Command" />
+      <span class="term__caret" aria-hidden="true"></span>
+    </div>
+    <button class="skip" id="skip" type="button" title="jump to the final state">skip ›</button>
+  </div>
+  <footer class="term__status">
+    <span class="cell">4 projects · 2 positions · 37 tools</span>
+    <span class="spacer"></span>
+    <button class="replay" id="replay" type="button" title="restart the whoami run">► REPLAY</button>
+  </footer>
+</div>
+<script type="module">
+import figlet from 'figlet';
+
+const screenEl = document.getElementById('screen');
+const crt = document.getElementById('crt');
+const input = document.getElementById('cmd');
+const skipBtn = document.getElementById('skip');
+const replayBtn = document.getElementById('replay');
+
+const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const dim = s => `<span class="dim">${s}</span>`;
+const hi = s => `<span class="hi">${s}</span>`;
+const cmdLink = (cmd, label) => `<span class="cmdlink" data-cmd="${esc(cmd)}">${esc(label ?? cmd)}</span>`;
+const pad = (s, n) => String(s).padEnd(n);
+const visLen = s => String(s).replace(/&lt;/g, '<').replace(/&gt;/g, '>').length;
+const padVis = (s, n) => s + ' '.repeat(Math.max(0, n - visLen(s)));
+
+function line(html = '', cls = '') {
+  const d = document.createElement('div');
+  d.className = 'ln ' + cls;
+  d.innerHTML = html;
+  screenEl.appendChild(d);
+  return d;
+}
+const gap = (px = 8) => { const d = line('&nbsp;'); d.style.height = px + 'px'; };
+
+async function banner(str, font = 'ANSI Shadow') {
+  try {
+    const mod = await import(`figlet/importable-fonts/${font}.js`);
+    figlet.parseFont(font, mod.default);
+    return figlet.textSync(str, { font }).trim();
+  } catch {
+    return str;
+  }
+}
+
+// Real numbers, as computed in js/apps/portfolio-hub/terminal.js:
+// awardCount = projects matching /best|award/ (3) + 1; projects excludes "Hire Me" (4);
+// positions = experience entries (2); tools = SKILL_GROUPS skills sum (37).
+const AWARDS = 4, PROJECTS = 4, POSITIONS = 2;
+
+const HELP = [
+  ['exp [n]', 'experience; n prints every bullet'],
+  ['proj [n|name]', 'full cards; n|name opens the detail page'],
+  ['resume', 'open the PDF'],
+  ['contact', 'email · GitHub · LinkedIn'],
+  ['cd &lt;dir&gt;', 'change directory — projects · experience · skills'],
+  ['ls · ls &lt;dir&gt; · dir', 'list what is here'],
+  ['whoami', 'the short version of me'],
+  ['skills', 'tools, grouped'],
+  ['awards · paper', 'what it won · the published paper'],
+  ['fonts · font &lt;n|name&gt;', 're-render the ASCII banner in another font'],
+  ['color amber|green|white', 'swap the phosphor'],
+  ['size [n|+|-]', 'change the terminal font size'],
+  ['clear · history · ver', 'housekeeping'],
+];
+
+function printWhoami(art) {
+  const pre = document.createElement('pre');
+  pre.className = 'ln banner';
+  pre.textContent = art;
+  screenEl.appendChild(pre);
+  line(`  ${dim('Data Scientist · NLP + computer vision · Southern California')}`);
+  gap(4);
+  line(['  M.S. Computer Science, Georgia Tech', '  B.S. Computer Science, CSULB (Dec 2026)'].join('\n'));
+  line(`  I build machine-learning systems ${dim('— from data to deployment.')}`);
+  gap(4);
+  line(`  ${hi(AWARDS + ' awards')} · ${hi('1 published paper')} (CSU CS Conference 2026) · ${PROJECTS} projects · ${POSITIONS} positions`);
+}
+
+function printHelp() {
+  HELP.forEach(([c, d]) => line(`  ${padVis(c, 28)}${dim(esc(d))}`));
+}
+
+let runToken = 0;
+let timers = [];
+let blk = null;
+let barEl = null;
+let echoEl = null;
+let currentKey = 'whoami';
+let currentCmd = 'whoami';
+let finished = false;
+
+function cancelTimers() {
+  timers.forEach(t => { clearTimeout(t); clearInterval(t); });
+  timers = [];
+}
+
+function echo(cmd) {
+  echoEl = line(`<span class="cmd"><span class="ps1">Terminal&gt;</span> ${esc(cmd)}</span>`);
+  return echoEl;
+}
+
+async function finish(id) {
+  if (id !== runToken || finished) return;
+  finished = true;
+  cancelTimers();
+  crt.classList.remove('running');
+  if (blk) { blk.remove(); blk = null; }
+  if (barEl) { barEl.remove(); barEl = null; }
+  const key = currentKey;
+  if (key === 'whoami') {
+    const art = await banner('KIEN PHAM');
+    if (id !== runToken) return;
+    printWhoami(art);
+  } else if (key === 'help' || key === '?') {
+    printHelp();
+  } else if (key === 'clear' || key === 'cls') {
+    screenEl.innerHTML = '';
+    line(dim('Screen cleared. Type ') + cmdLink('help', 'help') + dim(' to start over.'));
+  } else {
+    line(`  '${esc(key)}' is not recognized as an internal or external command,`, 'err');
+    line(`  operable program or batch file.  ${dim('Type')} ${cmdLink('help', 'help')}`, 'err');
+  }
+  screenEl.scrollTop = screenEl.scrollHeight;
+}
+
+function startBar(id, key) {
+  barEl = line('', 'loader');
+  const render = pct => {
+    const c = Math.round(pct * 100);
+    const on = Math.round(pct * 34);
+    barEl.textContent = `  loading ${key} … ${c}%\n┌${'▓'.repeat(on)}${'░'.repeat(34 - on)}┘`;
+  };
+  let pct = 0;
+  render(0);
+  const int = setInterval(() => {
+    if (id !== runToken) return;
+    pct = Math.min(1, pct + 0.10 + Math.random() * 0.07);
+    render(pct);
+    if (pct >= 1) {
+      clearInterval(int);
+      const t = setTimeout(() => finish(id), 160);
+      timers.push(t);
+    }
+  }, 130);
+  timers.push(int);
+}
+
+function trigger(cmd, { reset = false } = {}) {
+  const id = ++runToken;
+  cancelTimers();
+  finished = false;
+  blk = null; barEl = null; echoEl = null;
+  const text = cmd.trim() || 'whoami';
+  currentKey = (cmd.trim().split(/\s+/)[0] || 'whoami').toLowerCase();
+  currentCmd = text;
+  if (reset) screenEl.innerHTML = '';
+  crt.classList.remove('focused');
+  input.blur();
+
+  if (prefersReducedMotion()) {
+    echo(text);
+    finish(id);
+    return;
+  }
+  crt.classList.add('running');
+  echo(text);
+  blk = document.createElement('span');
+  blk.className = 'blk';
+  blk.textContent = '█';
+  echoEl.appendChild(blk);
+  startBar(id, currentKey);
+  screenEl.scrollTop = screenEl.scrollHeight;
+}
+
+input.addEventListener('focus', () => crt.classList.add('focused'));
+input.addEventListener('blur', () => crt.classList.remove('focused'));
+
+replayBtn.addEventListener('click', () => trigger('whoami', { reset: true }));
+
+skipBtn.addEventListener('click', () => finish(runToken));
+
+input.addEventListener('keydown', e => {
+  if (e.key === 'Enter') {
+    e.preventDefault();
+    const v = input.value.trim();
+    input.value = '';
+    if (!v) return;
+    trigger(v);
+  }
+});
+
+screenEl.addEventListener('click', e => {
+  const c = e.target.closest('[data-cmd]');
+  if (!c) return;
+  e.preventDefault();
+  trigger(c.dataset.cmd);
+});
+
+trigger('whoami');
+</script>
+</body>
+</html>

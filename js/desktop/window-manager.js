@@ -118,7 +118,7 @@ export function toggleOrFocusWindow(id) {
 // --- Taskbar window buttons ---
 const navWindows = document.getElementById('nav-windows');
 const TASKBAR_ICONS = {
-  portfolio: '../assets/icons/local-disk.png',
+  portfolio: '../assets/icons/terminal.png',
   hero: '../assets/icons/my-computer.png',
   experience: '../assets/icons/briefcase.png',
   projects: '../assets/icons/slideshow.png',

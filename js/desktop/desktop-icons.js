@@ -27,7 +27,7 @@ const EXT_TYPES = {
 // Icons that ship with the page (formerly hard-coded in index.html).
 // modifiedRank is the authored "Sort By Modified" order; created files rank after it.
 const DEFAULT_ITEMS = [
-  { label: 'Kien Pham (C:)', icon: '../assets/icons/local-disk.png', windowId: 'portfolio', aria: 'Open Kien Pham portfolio', modifiedRank: 1 },
+  { label: 'Terminal', icon: '../assets/icons/terminal.png', windowId: 'portfolio', aria: 'Open Terminal', modifiedRank: 1 },
   { label: 'About Me', icon: '../assets/icons/my-computer.png', windowId: 'hero', aria: 'Open About Me', modifiedRank: 2 },
   { label: 'Experience', icon: '../assets/icons/briefcase.png', windowId: 'experience', aria: 'Open Experience', modifiedRank: 3 },
   { label: 'Gradient Descent.exe', icon: '../assets/icons/slideshow.png', windowId: 'projects', aria: 'Open Gradient Descent project showcase', modifiedRank: 4 },

@@ -3,11 +3,12 @@
 /**
  * Experience entries. `bullets` may contain <b> markup (trusted, authored here).
  * @type {{org:string, role:string, dates:string, icon:string, context?:string,
- *         bullets:string[], tags:string[], links?:[string,string][]}[]}
+ *         bullets:string[], tags:string[], links?:[string,string][], entry?:string}[]}
  */
 export const PORTFOLIO_EXPERIENCE = [
   {
     org: 'Thomson Reuters Special Services',
+    entry: 'trss',
     role: 'Data Science Intern',
     dates: 'May 2026 — Aug 2026',
     icon: '../assets/icons/briefcase.png',
