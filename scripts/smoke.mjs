@@ -790,8 +790,8 @@ try {
   // Portfolio hub: the terminal (C:\Kien_Pham).
   await open('portfolio');
   await page.waitForTimeout(1500); // let the boot sequence paint
-  check(await page.evaluate(() => !!document.querySelector('#term-screen .item')), 'hub terminal shows no project tiles');
-  check(await page.evaluate(() => !!document.querySelector('#term-banner')?.textContent?.trim()), 'hub terminal banner never rendered');
+  check(await page.evaluate(() => document.getElementById('term-screen').textContent.includes('change directory')), 'hub terminal help did not print after boot');
+  check(await page.evaluate(() => !!document.querySelector('#term-screen pre.banner')?.textContent?.trim()), 'hub terminal banner never rendered (whoami)');
   const typeCmd = async (cmd) => {
     await page.fill('#term-cmd', cmd);
     await page.keyboard.press('Enter');
@@ -805,10 +805,12 @@ try {
   check(await page.evaluate(() => document.getElementById('window-portfolio').dataset.ph === 'green'), 'terminal `color green` did not re-tint the window');
   await typeCmd('color amber');
   check(await page.evaluate(() => document.getElementById('window-portfolio').dataset.ph === 'amber'), 'terminal `color amber` did not restore the phosphor');
-  // click-to-open: the project tile title runs `open`
-  await page.evaluate(() => document.querySelector('#term-screen .item__title').click());
+  // click-to-open: cd into projects, list, click the first bare-listing line (runs proj)
+  await typeCmd('cd projects');
+  await typeCmd('ls');
+  await page.evaluate(() => document.querySelector('#term-screen .item-lite[data-cmd^="proj"]').click());
   await page.waitForTimeout(800);
-  check(await page.evaluate(() => document.getElementById('term-screen').textContent.includes('ARCHITECTURE')), 'clicking a project title did not open the detail pane');
+  check(await page.evaluate(() => document.getElementById('term-screen').textContent.includes('ARCHITECTURE')), 'clicking a project bare-listing line did not open the detail pane');
   await page.screenshot({ path: join(OUT, '21-hub-terminal.png'), animations: 'disabled' });
   // Minimize then restore from the taskbar.
   await click('#window-portfolio [data-minimize]');

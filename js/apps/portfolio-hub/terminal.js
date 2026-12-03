@@ -8,45 +8,85 @@ import { SKILL_GROUPS } from '../../data/skills.js';
 import { PROJECT_DETAILS } from '../../data/project-details.js';
 import { RESUME_PDF, GITHUB, LINKEDIN } from './shared.js';
 import { escapeHtml } from '../../utils.js';
-import { textAny, scrambleBanner, type, progress, FONT_NAMES } from '../../lib/ascii.js';
+import { textAny, scrambleBanner, type, FONT_NAMES, prefersReducedMotion } from '../../lib/ascii.js';
 
-const PS1 = 'C:\\Kien_Pham>';
+const ROOT_PATH = 'C:\\Kien_Pham';
+const DIRS = ['projects', 'experience', 'skills'];
 const projects = PORTFOLIO_PROJECTS.filter(p => p.includeInOverview !== false);
 const experience = PORTFOLIO_EXPERIENCE;
 const skillGroups = SKILL_GROUPS;
 
 const isWin = p => /best|award/i.test(p.award || '');
 const pad = (s, n) => String(s).padEnd(n);
+const visLen = s => String(s).replace(/&lt;/g, '<').replace(/&gt;/g, '>').length;
+const padVis = (s, n) => s + ' '.repeat(Math.max(0, n - visLen(s)));
 const awardCount = projects.filter(isWin).length + 1;
 const skillCount = skillGroups.reduce((n, g) => n + g.skills.length, 0);
 
-const state = { hist: [], hi: -1, bannerFont: 'ANSI Shadow', detailFont: 'Standard' };
+const state = { hist: [], hi: -1, bannerFont: 'ANSI Shadow', detailFont: 'Standard', cwd: '', fontSize: 14 };
+
+// ---- font size control (session-only; the site keeps zero storage writes) ----
+const SIZE_MIN = 12, SIZE_MAX = 20;
+const cwdPath = () => ROOT_PATH + (state.cwd ? '\\' + state.cwd[0].toUpperCase() + state.cwd.slice(1) : '');
+const ps1 = () => cwdPath() + '>';
 
 const $ = s => document.querySelector(s);
 const screen = $('#term-screen');
 const crt = $('#term-crt');
 const input = $('#term-cmd');
 const win = $('#window-portfolio');
-const bannerEl = $('#term-banner');
-const bootline = $('#term-bootline');
 const counts = $('#term-counts');
-const phspin = $('#term-phspin');
-const fontspin = $('#term-fontspin');
 const rot = $('#term-rot');
+const sizeVal = $('#term-sizeval');
+const sizeUp = $('#term-size-up');
+const sizeDown = $('#term-size-down');
 
 // ---------- print helpers -------------------------------------------------
+function reveal(el) {
+  if (prefersReducedMotion()) return;
+  if (!el.textContent.trim()) return;
+  let i = 0;
+  const nodes = [];
+  (function walk(node) {
+    for (const child of [...node.childNodes]) {
+      if (child.nodeType === Node.TEXT_NODE) nodes.push(child);
+      else walk(child);
+    }
+  })(el);
+  for (const node of nodes) {
+    const frag = document.createDocumentFragment();
+    for (const part of node.data.split(/(\s+)/)) {
+      if (!part) continue;
+      if (/^\s+$/.test(part)) { frag.appendChild(document.createTextNode(part)); continue; }
+      const w = document.createElement('span');
+      w.className = 'wd';
+      w.style.setProperty('--i', Math.min(i, 28));
+      w.textContent = part;
+      frag.appendChild(w);
+      i++;
+    }
+    node.parentNode.replaceChild(frag, node);
+  }
+}
+function indentBlock(text, n = 2) {
+  const pad = ' '.repeat(n);
+  return text.split('\n').map(l => (l ? pad + l : l)).join('\n');
+}
 function line(html = '', cls = '') {
   const d = document.createElement('div');
   d.className = 'ln ' + cls;
   d.innerHTML = html;
   screen.appendChild(d);
-  return scroll();
+  const el = scroll();
+  reveal(d);
+  return el;
 }
 function pre(text, cls = '') {
   const p = document.createElement('pre');
   p.className = 'ln ' + cls;
   p.textContent = text;
   screen.appendChild(p);
+  if (cls !== 'banner') reveal(p);
   return scroll();
 }
 function scroll() {
@@ -54,7 +94,7 @@ function scroll() {
   return screen.lastElementChild;
 }
 const gap = (px = 8) => { const d = line('&nbsp;'); d.style.height = px + 'px'; };
-const echo = cmd => line(`<span class="cmd"><span class="ps1">${PS1}</span> ${escapeHtml(cmd)}</span>`);
+const echo = cmd => line(`<span class="cmd"><span class="ps1">${escapeHtml(ps1())}</span> ${escapeHtml(cmd)}</span>`);
 const rule = () => line('<span class="faint">' + '─'.repeat(70) + '</span>');
 const dim = s => `<span class="dim">${s}</span>`;
 const hi = s => `<span class="hi">${s}</span>`;
@@ -64,26 +104,25 @@ const cmdLink = cmd => `<span class="cmdlink" data-cmd="${escapeHtml(cmd)}">${es
 // ---------- content blocks ------------------------------------------------
 function bioBlock() {
   line([
-    '  Kien Pham            <span class="dim">Data Scientist · NLP + computer vision</span>',
-    '  B.S. Computer Science, CSULB (Dec 2026)   ·   Available full-time Jan 2027',
-    '  M.S. Computer Science (admitted, online), Georgia Tech',
+    '  M.S. Computer Science, Georgia Tech',
+    '  B.S. Computer Science, CSULB (Dec 2026)',
   ].join('\n'));
-  line(`  I build ML that ships: NLP and computer-vision models, from embedding ${hi('→')} classifier`);
-  line(`  pipelines to in-cabin object detection ${dim('— with the benchmarks to defend the choice.')}`);
+  line(`  I build machine-learning systems ${dim('— from data to deployment.')}`);
   gap(4);
   line(`  ${hi(awardCount + ' awards')} · ${hi('1 published paper')} (CSU CS Conference 2026) · ${projects.length} projects · ${experience.length} positions`);
 }
 
-function projectList({ brief = false } = {}) {
+function projectList() {
   projects.forEach((p, i) => {
     const n = i + 1;
     const d = document.createElement('div');
     d.className = 'ln item';
     d.innerHTML = `
-      <div class="item__head"><span class="item__n">[${n}]</span><span class="item__title" data-cmd="open ${n}">${escapeHtml(p.title)}</span>${p.award ? ` <span class="chip--win"><span class="star">★</span> ${escapeHtml(p.award)}</span>` : ''}<span class="item__dates">${escapeHtml(p.role || '')}</span></div>
-      <p class="item__body">${escapeHtml(brief ? p.desc.split(/\.\s/)[0] + '.' : p.desc)}</p>
+      <div class="item__head"><span class="item__n">[${n}]</span><span class="item__title" data-cmd="proj ${n}">${escapeHtml(p.title)}</span>${p.award ? ` <span class="chip--win"><span class="star">★</span> ${escapeHtml(p.award)}</span>` : ''}<span class="item__role">${escapeHtml(p.role || '')}</span></div>
+      <p class="item__body">${escapeHtml(p.desc)}</p>
       <div class="item__meta"><span class="chips">${(p.tags || []).slice(0, 6).map(t => `<span class="chip">${escapeHtml(t)}</span>`).join('')}</span><span class="item__links">${linkBtns(p)}</span></div>`;
     screen.appendChild(d);
+    reveal(d);
   });
   scroll();
 }
@@ -105,6 +144,7 @@ function expList({ full = false } = {}) {
       ${!full && e.bullets.length > 4 ? `<p class="item__ctx">${dim(`… ${e.bullets.length - 4} more — click the heading or type`)} ${cmdLink('exp ' + (i + 1))}</p>` : ''}
       ${e.links ? `<div class="item__meta"><span class="item__links">${e.links.map(([u, l]) => link(u, l)).join('  ')}</span></div>` : ''}`;
     screen.appendChild(d);
+    reveal(d);
   });
   scroll();
 }
@@ -123,29 +163,25 @@ const CMDS = {};
 
 CMDS.help = () => {
   [
-    ['dir [projects|experience|skills]', 'list what is here'],
-    ['open &lt;n|name&gt; · cat &lt;name&gt;', 'open a project (numbers come from dir)'],
-    ['whoami', 'the short version of me'],
     ['exp [n]', 'experience; n prints every bullet'],
-    ['skills', 'tools, grouped'],
-    ['awards · paper', 'what it won · the published paper'],
+    ['proj [n|name]', 'full cards; n|name opens the detail page'],
     ['resume', 'open the PDF'],
     ['contact', 'email · GitHub · LinkedIn'],
+    ['cd &lt;dir&gt;', 'change directory — projects · experience · skills'],
+    ['ls · ls &lt;dir&gt; · dir', 'list what is here'],
+    ['whoami', 'the short version of me'],
+    ['skills', 'tools, grouped'],
+    ['awards · paper', 'what it won · the published paper'],
     ['fonts · font &lt;n|name&gt;', 're-render the ASCII banner in another font'],
     ['color amber|green|white', 'swap the phosphor'],
+    ['size [n|+|-]', 'change the terminal font size'],
     ['clear · history · ver', 'housekeeping'],
-  ].forEach(([c, d]) => line(`  ${pad(c, 34)}${dim(escapeHtml(d))}`));
-  gap(2);
-  line(`  ${dim('↑/↓ history · Tab completes · every [number] and every underlined word is clickable')}`);
+  ].forEach(([c, d]) => line(`  ${padVis(c, 28)}${dim(escapeHtml(d))}`));
 };
 
-CMDS.dir = arg => {
-  const a = (arg || '').toLowerCase();
-  if (/^pro/.test(a)) return projectList({ brief: true });
-  if (/^exp/.test(a)) return expList();
-  if (/^sk/.test(a)) return skillList();
+function rootTable() {
   line(' Volume in drive C is KIENPHAM');
-  line(` Directory of ${PS1.slice(0, -1)}`);
+  line(` Directory of ${escapeHtml(cwdPath())}`);
   gap(2);
   line(`<table class="dir"><tbody>
     <tr><td class="nm">&lt;DIR&gt;</td><td class="nm">Projects</td><td class="sz">${projects.length} items</td><td class="go">${cmdLink('cd projects')}</td></tr>
@@ -156,13 +192,70 @@ CMDS.dir = arg => {
   gap(2);
   line(`  ${cmdLink('awards')} ${dim('— every award and where it came from')}`);
   line(`  ${cmdLink('paper')} ${dim('— the distracted-driving paper + benchmark numbers')}`);
+}
+
+function dirListing(dir) {
+  if (dir === 'projects') {
+    projects.forEach((p, i) => {
+      const n = i + 1;
+      const label = p.award || p.role || '';
+      const d = document.createElement('div');
+      d.className = 'ln item-lite';
+      d.dataset.cmd = `proj ${n}`;
+      d.innerHTML = `  <span class="item-lite__n">[${n}]</span> <span class="item-lite__title">${escapeHtml(p.title)}</span> <span class="dim">— ${escapeHtml(label)}</span>`;
+      screen.appendChild(d);
+      reveal(d);
+    });
+  } else if (dir === 'experience') {
+    experience.forEach((e, i) => {
+      const d = document.createElement('div');
+      d.className = 'ln item-lite';
+      d.dataset.cmd = `exp ${i + 1}`;
+      d.innerHTML = `  <span class="item-lite__n">[${i + 1}]</span> <span class="item-lite__title">${escapeHtml(e.org)}</span> <span class="dim">— ${escapeHtml(e.dates)}</span>`;
+      screen.appendChild(d);
+      reveal(d);
+    });
+  } else {
+    skillGroups.forEach(g => {
+      line(`  ${hi(escapeHtml(g.name))} <span class="dim">— ${g.skills.length} tools</span>`);
+    });
+  }
+  scroll();
+}
+
+CMDS.ls = arg => {
+  const a = (arg || '').toLowerCase().replace(/\/+$/, '').trim();
+  if (!a) {
+    if (state.cwd) return dirListing(state.cwd);
+    return rootTable();
+  }
+  if (DIRS.includes(a)) return dirListing(a);
+  line(`  Invalid directory: ${escapeHtml(arg)}`, 'err');
 };
-CMDS.ls = arg => CMDS.dir(arg);
-CMDS.cd = arg => { CMDS.dir(arg); };
+CMDS.dir = arg => CMDS.ls(arg);
 
-CMDS.whoami = () => bioBlock();
+function syncPrompt() {
+  const bar = $('#term-ps1');
+  if (bar) bar.textContent = ps1();
+}
 
-CMDS.open = async arg => {
+CMDS.cd = arg => {
+  const a = (arg || '').toLowerCase().replace(/\/+$/, '').trim();
+  if (!a) { state.cwd = ''; syncPrompt(); return; }
+  if (a === '..') { state.cwd = ''; syncPrompt(); return; }
+  if (DIRS.includes(a)) { state.cwd = a; syncPrompt(); return; }
+  line(`  Invalid directory: ${escapeHtml(arg)}`, 'err');
+};
+
+CMDS.whoami = async () => {
+  const art = await textAny('KIEN PHAM', state.bannerFont);
+  scrambleBanner(pre(art, 'banner'), art);
+  line(`  ${dim('Data Scientist · NLP + computer vision · Southern California')}`);
+  gap(4);
+  bioBlock();
+};
+
+async function openProject(arg) {
   const n = resolveProject(arg);
   if (n < 0) return line(`  File not found: ${escapeHtml(arg || '')}`, 'err');
   const p = projects[n];
@@ -170,16 +263,28 @@ CMDS.open = async arg => {
   line(`  ${hi(escapeHtml(p.title.toUpperCase()))}${p.award ? `  <span class="star">★</span> ${hi(escapeHtml(p.award))}` : ''}`);
   if (p.role) line(`  ${dim(escapeHtml(p.role))}`);
   rule();
-  pre('  ' + (await textAny(p.title, state.detailFont)), 'banner');
+  pre(indentBlock(await textAny(p.title, state.detailFont)), 'banner');
   gap(4);
-  pre('  ' + p.desc);
+  pre(indentBlock(p.desc));
+  if (p.hubImage) {
+    const name = p.hubImage.split('/').pop().toUpperCase();
+    const box = document.createElement('div');
+    box.className = 'ln media';
+    box.innerHTML = `<div class="media__titlebar"><span>C:\\PROJECTS\\${escapeHtml(name)}</span><span class="media__dot"></span></div><img class="media__img" src="${escapeHtml(p.hubImage)}" alt="${escapeHtml(p.title)}" /><div class="media__bar"><span>▲ ${escapeHtml(p.title.toUpperCase())}</span><span>IMG</span></div>`;
+    screen.appendChild(box);
+    reveal(box);
+    scroll();
+  }
   const d = PROJECT_DETAILS[p.title];
   if (d) {
     const sect = (title, rows) => {
       if (!rows || !rows.length) return;
       gap(2);
-      line(`  ${hi('── ' + title + ' ')}<span class="faint">${'─'.repeat(26)}</span>`);
-      rows.forEach(r => line(Array.isArray(r) ? `   <span class="acc">${escapeHtml(r[0])}</span> — ${escapeHtml(r[1])}` : `   · ${escapeHtml(r)}`));
+      line(`  ${hi('── ' + title + ' ')}<span class="faint">${'─'.repeat(26)}</span>`, 'sect-head');
+      rows.forEach(r => line(Array.isArray(r)
+        ? `<span class="acc">${escapeHtml(r[0])}</span><span class="dash"> — </span><span class="body">${escapeHtml(r[1])}</span>`
+        : `<span class="bullet">·</span><span class="body">${escapeHtml(r)}</span>`,
+        'sect-row'));
     };
     sect('ARCHITECTURE', d.architecture);
     sect('WHAT I BUILT', d.built);
@@ -189,11 +294,17 @@ CMDS.open = async arg => {
   gap(2);
   line(`  ${linkBtns(p) || dim('no links')}`);
   gap(6);
+}
+
+CMDS.proj = async arg => {
+  if (!arg) return projectList();
+  return openProject(arg);
 };
-CMDS.cat = arg => (/pdf/i.test(arg) ? CMDS.resume() : CMDS.open(arg));
+CMDS.open = arg => openProject(arg);
+CMDS.cat = arg => (/resume|pdf/i.test(arg || '') ? CMDS.resume() : CMDS.proj(arg));
 CMDS.resume = () => line(`  Opening resume.pdf …  ${link(RESUME_PDF, 'Kien_Pham_resume.pdf')}`);
 CMDS.contact = () => {
-  line(`  email     ${link('mailto:kien.t.pham@gmail.com', 'kien.t.pham@gmail.com')}`);
+  line(`  email     ${link('mailto:kienp98@gmail.com', 'kienp98@gmail.com')}`);
   line(`  github    ${link(GITHUB, 'github.com/ki3n98')}`);
   line(`  linkedin  ${link(LINKEDIN, 'linkedin.com/in/kien-t-pham')}`);
 };
@@ -219,9 +330,9 @@ CMDS.exp = arg => {
   gap(2);
   line(`  ${hi(escapeHtml(e.org))}  ${dim(escapeHtml(e.dates))}`);
   line(`  ${dim(escapeHtml(e.role))}`);
-  if (e.context) pre('  ' + e.context);
+  if (e.context) pre(indentBlock(e.context));
   gap(2);
-  e.bullets.forEach(b => line('   · ' + b));
+  line(`<ul class="bul">${e.bullets.map(b => `<li>${b}</li>`).join('')}</ul>`);
   if (e.links) { gap(2); line('   ' + e.links.map(([u, l]) => link(u, l)).join('  ')); }
   gap(6);
 };
@@ -242,9 +353,8 @@ CMDS.font = async arg => {
   const name = arg && !Number.isNaN(n) ? FONT_NAMES[n - 1] : arg;
   if (!name) return line('  Usage: font <number|name>', 'err');
   const art = await textAny('KIEN PHAM', name);
-  if (bannerEl) scrambleBanner(bannerEl, art);
+  scrambleBanner(pre(art, 'banner'), art);
   state.bannerFont = name;
-  fontspin.textContent = name;
   line(`  banner → ${hi(escapeHtml(name))}`);
 };
 
@@ -252,9 +362,28 @@ CMDS.color = arg => {
   const c = ['amber', 'green', 'white'].find(x => x.startsWith((arg || '').slice(0, 3).toLowerCase()));
   if (!c) return line('  Usage: color amber|green|white', 'err');
   win.dataset.ph = c;
-  phspin.innerHTML = `phosphor <b>${c}</b>`;
-  line(`  phosphor → ${hi(c)}`);
+  line(`  F6 color → ${hi(c)}`);
 };
+CMDS.size = arg => {
+  const spec = (arg || '').trim().toLowerCase();
+  if (!spec) return line(`  font size: ${hi(state.fontSize + 'px')} — usage: ${dim('size <n>|+|-')}`);
+  const bump = spec.match(/^([+-])(\d+)?$/);
+  if (bump) {
+    const delta = Number(bump[2] || 1) * (bump[1] === '+' ? 1 : -1);
+    const n = state.fontSize + delta;
+    if (n < SIZE_MIN || n > SIZE_MAX) return line(`  font size is limited to ${SIZE_MIN}–${SIZE_MAX}px`, 'err');
+    applyFontSize(n);
+    return line(`  font size → ${hi(n + 'px')}`);
+  }
+  if (/^\d{1,2}$/.test(spec)) {
+    const n = Number(spec);
+    if (n < SIZE_MIN || n > SIZE_MAX) return line(`  font size is limited to ${SIZE_MIN}–${SIZE_MAX}px`, 'err');
+    applyFontSize(n);
+    return line(`  font size → ${hi(n + 'px')}`);
+  }
+  return line(`  Usage: size <n>|+|-`, 'err');
+};
+
 CMDS.clear = () => { screen.innerHTML = ''; line(dim('Screen cleared. Type ' + cmdLink('help') + ' to start over.')); };
 CMDS.cls = () => CMDS.clear();
 CMDS.history = () => state.hist.forEach((c, i) => line(`  ${pad(i + 1, 2)}  ${escapeHtml(c)}`));
@@ -264,7 +393,7 @@ CMDS.exit = () => line(`  ${dim('There is no exit. There is only the résumé.')
 CMDS.sudo = () => line(`  ${hi('Hiring you is already sudo-approved.')}`);
 CMDS.hire = () => { line(`  ${hi('✔ Available full-time January 2027.')}`); CMDS.contact(); };
 
-const ALIASES = { '?': 'help', w: 'whoami', e: 'exp', experience: 'exp', proj: 'open', projects: 'dir projects', skills: 'skills' };
+const ALIASES = { '?': 'help', w: 'whoami', e: 'exp', experience: 'exp', project: 'proj', projects: 'proj', skills: 'skills' };
 
 function resolveProject(arg) {
   if (!arg) return -1;
@@ -272,6 +401,13 @@ function resolveProject(arg) {
   if (!Number.isNaN(n) && projects[n]) return n;
   const q = arg.toLowerCase().replace(/[\\/:*?"<>|]/g, '').trim();
   return projects.findIndex(p => p.title.toLowerCase().startsWith(q));
+}
+
+function applyFontSize(n) {
+  const v = Math.max(SIZE_MIN, Math.min(SIZE_MAX, n));
+  state.fontSize = v;
+  win.querySelector('.term').style.fontSize = v + 'px';
+  if (sizeVal) sizeVal.textContent = v + 'px';
 }
 
 // ---------- dispatcher ----------------------------------------------------
@@ -306,8 +442,8 @@ function complete(val) {
   const parts = val.split(/\s+/);
   const head = parts[0].toLowerCase();
   const sub = parts.slice(1).join(' ');
-  if (/^(open|cat|p|proj)$/.test(head)) return match(projects.map(p => p.title), sub, v => parts[0] + ' ' + v);
-  if (head === 'cd') return match(['projects', 'experience', 'skills'], sub, v => 'cd ' + v);
+  if (/^(proj|project|projects|open|cat)$/.test(head)) return match(projects.map(p => p.title), sub, v => parts[0] + ' ' + v);
+  if (head === 'cd' || head === 'ls' || head === 'dir') return match(['projects', 'experience', 'skills', '..'], sub, v => head + ' ' + v);
   if (head === 'font') return match(FONT_NAMES, sub, v => 'font ' + v);
   if (head === 'color') return match(['amber', 'green', 'white'], sub, v => 'color ' + v);
   return match(VERBS, parts[0], v => v);
@@ -336,16 +472,15 @@ function onScreenClick(e) {
   run(c.dataset.cmd);
 }
 function onKeybarClick(e) {
-  e.currentTarget && run(e.currentTarget.dataset.key);
+  const key = e.currentTarget?.dataset.key;
+  if (key === 'color') onPhSpinClick();
+  else if (key) run(key);
   input.focus();
 }
 function onDocKeydown(e) {
-  const map = { F1: 'help', F2: 'resume', F3: 'cd projects', F4: 'contact', F5: 'clear' };
-  if (e.key === 'F8') { e.preventDefault(); CMDS.font(FONT_NAMES[(Math.random() * FONT_NAMES.length) | 0]); input.focus(); }
+  const map = { F1: 'help', F2: 'resume', F3: 'proj', F4: 'contact', F5: 'clear' };
+  if (e.key === 'F6') { e.preventDefault(); onPhSpinClick(); input.focus(); }
   else if (e.key in map) { e.preventDefault(); run(map[e.key]); input.focus(); }
-}
-function onFontSpinClick() {
-  CMDS.font(FONT_NAMES[(Math.random() * FONT_NAMES.length) | 0]);
 }
 function onPhSpinClick() {
   const order = ['amber', 'green', 'white'];
@@ -367,26 +502,10 @@ let alive = true;
 let timers = [];
 
 async function boot() {
-  scrambleBanner(bannerEl, await textAny('KIEN PHAM', state.bannerFont));
-  let pct = 0;
-  await new Promise(res => {
-    const t = setInterval(() => {
-      pct = Math.min(1, pct + 0.1 + Math.random() * 0.12);
-      if (!alive) return;
-      bootline.innerHTML = `${hi(progress(pct, 34))} ${String(Math.round(pct * 100)).padStart(3)}%  loading résumé`;
-      if (pct >= 1) { clearInterval(t); res(); }
-    }, 100);
-    timers.push(t);
-  });
-  if (!alive) return;
-  bootline.innerHTML = 'Data Scientist  ·  NLP + computer vision  ·  Southern California  ·  ' + hi('available full-time Jan 2027');
   line(dim('KIENPHAM DOS [Version 1.0.2026]. (c) Kien Pham. All rights reserved.'));
   gap(2);
-  echo('whoami'); bioBlock();
-  gap(4); echo('dir'); CMDS.dir();
-  gap(6); echo('cd projects'); projectList();
-  gap(6); echo('cd experience'); expList();
-  gap(6); echo('cd skills'); skillList();
+  echo('whoami'); await CMDS.whoami();
+  gap(4); echo('help'); CMDS.help();
   gap(6);
   line(`  ${dim('Type')} ${cmdLink('help')} ${dim('for commands, or click anything underlined.')}`);
   gap(12);
@@ -397,7 +516,6 @@ async function boot() {
   tick();
   timers.push(setInterval(tick, 5200));
   counts.textContent = `${projects.length} projects · ${experience.length} positions · ${skillCount} tools`;
-  fontspin.textContent = state.bannerFont;
   crt.classList.add('focused');
   input.focus();
 }
@@ -411,11 +529,15 @@ export function initPortfolioHub() {
   screen.addEventListener('click', onScreenClick);
   document.querySelectorAll('.term__keybar [data-key]').forEach(b => b.addEventListener('click', onKeybarClick));
   document.addEventListener('keydown', onDocKeydown);
-  fontspin.addEventListener('click', onFontSpinClick);
-  phspin.addEventListener('click', onPhSpinClick);
+  const onSizeUp = () => applyFontSize(state.fontSize + 1);
+  const onSizeDown = () => applyFontSize(state.fontSize - 1);
+  sizeUp?.addEventListener('click', onSizeUp);
+  sizeDown?.addEventListener('click', onSizeDown);
+  applyFontSize(state.fontSize);
   input.addEventListener('focus', onFocus);
   input.addEventListener('blur', onBlur);
 
+  syncPrompt();
   boot();
 
   return () => {
@@ -425,8 +547,8 @@ export function initPortfolioHub() {
     screen.removeEventListener('click', onScreenClick);
     document.querySelectorAll('.term__keybar [data-key]').forEach(b => b.removeEventListener('click', onKeybarClick));
     document.removeEventListener('keydown', onDocKeydown);
-    fontspin.removeEventListener('click', onFontSpinClick);
-    phspin.removeEventListener('click', onPhSpinClick);
+    sizeUp?.removeEventListener('click', onSizeUp);
+    sizeDown?.removeEventListener('click', onSizeDown);
     input.removeEventListener('focus', onFocus);
     input.removeEventListener('blur', onBlur);
   };

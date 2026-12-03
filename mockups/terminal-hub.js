@@ -184,7 +184,7 @@ CMDS.open = async arg => {
 CMDS.cat = arg => (/pdf/i.test(arg) ? CMDS.resume() : CMDS.open(arg));
 CMDS.resume = () => line(`  Opening resume.pdf …  ${link(A + '/' + RESUME_PDF, 'Kien_Pham_resume.pdf')}`);
 CMDS.contact = () => {
-  line(`  email     ${link('mailto:kien.t.pham@gmail.com', 'kien.t.pham@gmail.com')}`);
+  line(`  email     ${link('mailto:kienp98@gmail.com', 'kienp98@gmail.com')}`);
   line(`  github    ${link(GITHUB, 'github.com/ki3n98')}`);
   line(`  linkedin  ${link(LINKEDIN, 'linkedin.com/in/kien-t-pham')}`);
   line(`  ${dim('or close this window and use the Contact app on the desktop')}`);
