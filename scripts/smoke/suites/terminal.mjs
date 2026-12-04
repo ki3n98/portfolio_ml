@@ -1,12 +1,12 @@
 export default async function terminal({ page, check, isOpen, open, click, shot }) {
   await open('portfolio');
-  await page.waitForTimeout(1500);
+  await page.waitForFunction(() => document.getElementById('term-counts').textContent.includes('tools'));
   check(await page.evaluate(() => document.getElementById('term-screen').textContent.includes('change directory')), 'hub terminal help did not print after boot');
   check(await page.evaluate(() => !!document.querySelector('#term-screen pre.banner')?.textContent?.trim()), 'hub terminal banner never rendered (whoami)');
-  const typeCmd = async (cmd) => {
+  const typeCmd = async (cmd, waitFor = 'tools') => {
     await page.fill('#term-cmd', cmd);
     await page.keyboard.press('Enter');
-    await page.waitForTimeout(500);
+    await page.waitForFunction(t => document.getElementById('term-counts').textContent.includes(t), waitFor);
   };
   await typeCmd('help');
   check(await page.evaluate(() => document.getElementById('term-screen').textContent.includes('whoami')), 'terminal `help` printed no commands');

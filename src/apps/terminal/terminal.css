@@ -66,7 +66,7 @@
 .term__keybar .fill { flex: 1; }
 .term__keybar .hint { color: var(--ph-faint); padding-right: 4px; }
 
-.term__crt { position: relative; flex: 1; display: flex; flex-direction: column; min-height: 0; background: var(--screen); }
+.term__crt { position: relative; flex: 1; display: flex; flex-direction: column; min-height: 0; background: var(--screen); overflow: hidden; }
 .term__crt::before, .term__crt::after { content: ''; position: absolute; inset: 0; pointer-events: none; z-index: 3; }
 .term__crt::before {
   background: repeating-linear-gradient(to bottom,
@@ -198,6 +198,23 @@
 @media (prefers-reduced-motion: reduce) {
   .term__beam { display: none; }
   .term__caret { animation: none; }
+}
+
+.term__crt.running .term__caret { display: none; }
+.echo-caret { color: var(--ph); animation: term-blink 1.06s steps(1) infinite; margin-left: 1px; }
+.term__sweep {
+  position: absolute; left: 0; right: 0; height: 2px; z-index: 6;
+  pointer-events: none; background: var(--ph-bright);
+  box-shadow: 0 0 6px 1px var(--ph-bright), 0 0 18px 4px var(--ph-dim);
+}
+.term__light {
+  position: absolute; left: 0; z-index: 5; pointer-events: none;
+  width: 56px; height: 2px;
+  background: linear-gradient(to right, transparent, var(--ph-bright) 55%, transparent);
+  box-shadow: 0 0 5px 1px var(--ph-bright), 0 0 14px 3px var(--ph-dim);
+}
+@media (prefers-reduced-motion: reduce) {
+  .echo-caret { animation: none; }
 }
 
 @media (max-width: 780px) {

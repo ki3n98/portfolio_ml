@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "scripts": {
-    "dev": "live-server --port=8000 --watch=index.html,src,assets --ignore=assets/resume",
+    "dev": "node scripts/dev.mjs",
     "smoke": "node scripts/smoke/index.mjs"
   },
   "devDependencies": {

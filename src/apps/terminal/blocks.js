@@ -2,14 +2,21 @@ import { escapeHtml } from '../../shared/utils.js';
 import { textAny } from '../../shared/ascii.js';
 import { PROJECT_DETAILS } from '../../data/project-details.js';
 import { S, projects, experience, skillGroups, awardCount, skillCount, cwdPath, resolveProject } from './state.js';
-import { line, pre, block, scroll, gap, rule, dim, hi, link, cmdLink, indentBlock } from './screen.js';
+import { line, pre, block, scroll, gap, rule, dim, hi, link, cmdLink, indentBlock, pace, isCurrent } from './screen.js';
 
-export function bioBlock() {
+async function paced(id, ms = 35) {
+  await pace(ms);
+  return isCurrent(id);
+}
+
+export async function bioBlock(id) {
   line([
     '  M.S. Computer Science, Georgia Tech',
     '  B.S. Computer Science, CSULB (Dec 2026)',
   ].join('\n'));
+  if (!await paced(id, 110)) return;
   line(`  I build machine-learning systems ${dim('— from data to deployment.')}`);
+  if (!await paced(id, 110)) return;
   gap(4);
   line(`  ${hi(awardCount + ' awards')} · ${hi('1 published paper')} (CSU CS Conference 2026) · ${projects.length} projects · ${experience.length} positions`);
 }
@@ -20,19 +27,22 @@ export function linkBtns(p) {
   return ls.map(([u, l]) => link(u, (l || 'link').replace(/\s*→$/, ''))).join('  ');
 }
 
-export function projectList() {
-  projects.forEach((p, i) => {
+export async function projectList(id) {
+  for (let i = 0; i < projects.length; i++) {
+    const p = projects[i];
     const n = i + 1;
     block('ln item', `
       <div class="item__head"><span class="item__n">[${n}]</span><span class="item__title" data-cmd="proj ${n}">${escapeHtml(p.title)}</span>${p.award ? ` <span class="chip--win"><span class="star">★</span> ${escapeHtml(p.award)}</span>` : ''}<span class="item__role">${escapeHtml(p.role || '')}</span></div>
       <p class="item__body">${escapeHtml(p.desc)}</p>
       <div class="item__meta"><span class="chips">${(p.tags || []).slice(0, 6).map(t => `<span class="chip">${escapeHtml(t)}</span>`).join('')}</span><span class="item__links">${linkBtns(p)}</span></div>`);
-  });
+    if (!await paced(id)) return;
+  }
   scroll();
 }
 
-export function expList({ full = false } = {}) {
-  experience.forEach((e, i) => {
+export async function expList(id, { full = false } = {}) {
+  for (let i = 0; i < experience.length; i++) {
+    const e = experience[i];
     const shown = full ? e.bullets : e.bullets.slice(0, 4);
     block('ln item', `
       <div class="item__head"><span class="item__n">[${i + 1}]</span><span class="item__title" data-cmd="exp ${i + 1}">${escapeHtml(e.org)}</span><span class="item__dates">${escapeHtml(e.dates)}</span></div>
@@ -41,23 +51,28 @@ export function expList({ full = false } = {}) {
       <ul class="bul">${shown.map(b => `<li>${b}</li>`).join('')}</ul>
       ${!full && e.bullets.length > 4 ? `<p class="item__ctx">${dim(`… ${e.bullets.length - 4} more — click the heading or type`)} ${cmdLink('exp ' + (i + 1))}</p>` : ''}
       ${e.links ? `<div class="item__meta"><span class="item__links">${e.links.map(([u, l]) => link(u, l)).join('  ')}</span></div>` : ''}`);
-  });
+    if (!await paced(id)) return;
+  }
   scroll();
 }
 
-export function skillList() {
-  skillGroups.forEach(g => {
+export async function skillList(id) {
+  for (const g of skillGroups) {
     line(`  ${hi(escapeHtml(g.name))}`);
+    if (!await paced(id)) return;
     const cells = g.skills.map(([l]) => '  ' + l);
     for (let i = 0; i < cells.length; i += 3) {
       line('  ' + [0, 1, 2].map(k => `<span class="skcell${k === 2 ? ' skcell--last' : ''}">${escapeHtml(cells[i + k] || '')}</span>`).join(''));
+      if (!await paced(id)) return;
     }
-  });
+  }
 }
 
-export function rootTable() {
+export async function rootTable(id) {
   line(' Volume in drive C is TERMINAL');
+  if (!await paced(id)) return;
   line(` Directory of ${escapeHtml(cwdPath())}`);
+  if (!await paced(id)) return;
   gap(2);
   line(`<table class="dir"><tbody>
     <tr><td class="nm">&lt;DIR&gt;</td><td class="nm">Projects</td><td class="sz">${projects.length} items</td><td class="go">${cmdLink('cd projects')}</td></tr>
@@ -65,72 +80,105 @@ export function rootTable() {
     <tr><td class="nm">&lt;DIR&gt;</td><td class="nm">Skills</td><td class="sz">${skillCount} tools</td><td class="go">${cmdLink('cd skills')}</td></tr>
     <tr><td class="nm"></td><td class="nm">resume.pdf</td><td class="sz">142,006 bytes</td><td class="go">${cmdLink('resume')}</td></tr>
   </tbody></table>`);
+  if (!await paced(id)) return;
   gap(2);
   line(`  ${cmdLink('awards')} ${dim('— every award and where it came from')}`);
+  if (!await paced(id)) return;
   line(`  ${cmdLink('paper')} ${dim('— the distracted-driving paper + benchmark numbers')}`);
 }
 
-export function dirListing(dir) {
+export async function dirListing(dir, id) {
   if (dir === 'projects') {
-    projects.forEach((p, i) => {
+    for (let i = 0; i < projects.length; i++) {
+      const p = projects[i];
       const n = i + 1;
       block('ln item-lite', `  <span class="item-lite__n">[${n}]</span> <span class="item-lite__title">${escapeHtml(p.title)}</span> <span class="dim">— ${escapeHtml(p.award || p.role || '')}</span>`, `proj ${n}`);
-    });
+      if (!await paced(id)) return;
+    }
   } else if (dir === 'experience') {
-    experience.forEach((e, i) => {
+    for (let i = 0; i < experience.length; i++) {
+      const e = experience[i];
       block('ln item-lite', `  <span class="item-lite__n">[${i + 1}]</span> <span class="item-lite__title">${escapeHtml(e.org)}</span> <span class="dim">— ${escapeHtml(e.dates)}</span>`, `exp ${i + 1}`);
-    });
+      if (!await paced(id)) return;
+    }
   } else {
-    skillGroups.forEach(g => {
+    for (const g of skillGroups) {
       line(`  ${hi(escapeHtml(g.name))} <span class="dim">— ${g.skills.length} tools</span>`);
-    });
+      if (!await paced(id)) return;
+    }
   }
   scroll();
 }
 
-export function printExpDetails(e) {
+export async function printExpDetails(e, id) {
   gap(2);
   line(`  ${hi(escapeHtml(e.org))}  ${dim(escapeHtml(e.dates))}`);
+  if (!await paced(id)) return;
   line(`  ${dim(escapeHtml(e.role))}`);
-  if (e.context) pre(indentBlock(e.context));
+  if (!await paced(id)) return;
+  if (e.context) {
+    pre(indentBlock(e.context));
+    if (!await paced(id)) return;
+  }
   gap(2);
   line(`<ul class="bul">${e.bullets.map(b => `<li>${b}</li>`).join('')}</ul>`);
-  if (e.links) { gap(2); line('   ' + e.links.map(([u, l]) => link(u, l)).join('  ')); }
+  if (!await paced(id)) return;
+  if (e.links) {
+    gap(2);
+    line('   ' + e.links.map(([u, l]) => link(u, l)).join('  '));
+    if (!await paced(id)) return;
+  }
   gap(6);
 }
 
-function detailSection(title, rows) {
+async function detailSection(title, rows, id) {
   if (!rows || !rows.length) return;
   gap(2);
   line(`  ${hi('── ' + title + ' ')}<span class="faint">${'─'.repeat(26)}</span>`, 'sect-head');
-  rows.forEach(r => line(Array.isArray(r)
-    ? `<span class="acc">${escapeHtml(r[0])}</span><span class="dash"> — </span><span class="body">${escapeHtml(r[1])}</span>`
-    : `<span class="bullet">·</span><span class="body">${escapeHtml(r)}</span>`,
-    'sect-row'));
+  if (!await paced(id)) return;
+  for (const r of rows) {
+    line(Array.isArray(r)
+      ? `<span class="acc">${escapeHtml(r[0])}</span><span class="dash"> — </span><span class="body">${escapeHtml(r[1])}</span>`
+      : `<span class="bullet">·</span><span class="body">${escapeHtml(r)}</span>`,
+      'sect-row');
+    if (!await paced(id)) return;
+  }
 }
 
-export async function openProject(arg) {
+export async function openProject(arg, id) {
   const n = resolveProject(arg);
   if (n < 0) return line(`  File not found: ${escapeHtml(arg || '')}`, 'err');
   const p = projects[n];
   gap(2);
   line(`  ${hi(escapeHtml(p.title.toUpperCase()))}${p.award ? `  <span class="star">★</span> ${hi(escapeHtml(p.award))}` : ''}`);
-  if (p.role) line(`  ${dim(escapeHtml(p.role))}`);
+  if (!await paced(id)) return;
+  if (p.role) {
+    line(`  ${dim(escapeHtml(p.role))}`);
+    if (!await paced(id)) return;
+  }
   rule();
+  if (!await paced(id)) return;
   pre(indentBlock(await textAny(p.title, S.detailFont)), 'banner');
+  if (!await paced(id)) return;
   gap(4);
   pre(indentBlock(p.desc));
+  if (!await paced(id)) return;
   if (p.hubImage) {
     const name = p.hubImage.split('/').pop().toUpperCase();
     block('ln media', `<div class="media__titlebar"><span>C:\\PROJECTS\\${escapeHtml(name)}</span><span class="media__dot"></span></div><img class="media__img" src="${escapeHtml(p.hubImage)}" alt="${escapeHtml(p.title)}" /><div class="media__bar"><span>▲ ${escapeHtml(p.title.toUpperCase())}</span><span>IMG</span></div>`);
     scroll();
+    if (!await paced(id)) return;
   }
   const d = PROJECT_DETAILS[p.title];
   if (d) {
-    detailSection('ARCHITECTURE', d.architecture);
-    detailSection('WHAT I BUILT', d.built);
-    detailSection('DESIGN DECISIONS', d.why);
-    detailSection('LESSONS LEARNED', d.lessons);
+    await detailSection('ARCHITECTURE', d.architecture, id);
+    if (!isCurrent(id)) return;
+    await detailSection('WHAT I BUILT', d.built, id);
+    if (!isCurrent(id)) return;
+    await detailSection('DESIGN DECISIONS', d.why, id);
+    if (!isCurrent(id)) return;
+    await detailSection('LESSONS LEARNED', d.lessons, id);
+    if (!isCurrent(id)) return;
   }
   gap(2);
   line(`  ${linkBtns(p) || dim('no links')}`);

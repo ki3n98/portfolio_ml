@@ -42,6 +42,7 @@ Load only the folder for the feature you're changing.
 - **The Win95 look is a token swap.** `src/styles/win95/` redefines the `--xp-*` custom properties from `base.css` and is linked after every component; component CSS reads `var(--xp-*)`. Use those tokens in new chrome CSS, not hard-coded Luna hexes.
 - **FIGlet needs the import map in `index.html`.** Browsers cannot resolve the bare `figlet` specifier and there is no bundler; fonts are lazy-loaded per name (`"ANSI Shadow"` = `node_modules/figlet/importable-fonts/ANSI Shadow.js`).
 - **`index.html` link order is the cascade order:** add a new stylesheet in the right spot.
+- **Anchor-checked replaces only.** Assert the anchor exists before any `str.replace` (`old in s`) — an empty pattern inserts at every position. Check slice indices are ordered before slicing.
 - **Comment sparingly:** only for a non-obvious why (a constraint, a coupling, a workaround), never to restate the code.
 - The site must be served over HTTP (`npm run dev`). ES modules don't load from `file://`.
 
@@ -86,4 +87,4 @@ This project uses the global opencode workflow (`~/.config/opencode/AGENTS.md`):
 - **Test:** `npm run smoke` (headless Chromium: opens every window, drives Paint/Notepad/Calculator/Explorer/GD/Terminal, fails on any console error). Screenshots go to `scripts/.smoke-out/latest`. Add new checks as a suite in `scripts/smoke/suites/` and register it in `scripts/smoke/index.mjs`.
   - Visual regression: run `SMOKE_OUT=baseline npm run smoke` before a change, `npm run smoke` after it, then `node scripts/compare-shots.mjs`. The tray clock and GD canvas animation differ between runs; anything else is a real change. `SMOKE_ROOT=<dir>` runs the suite against another checkout (e.g. a `git worktree` of the previous commit) to build a comparable baseline.
   - If Chromium fails with `libnspr4.so` / `libnss3.so` missing, run `sudo npx playwright install-deps chromium` once.
-- **Verify:** `npm run smoke`, then load the page in a browser and exercise the changed app/window; check the browser console for errors
+- **Verify:** `npm run smoke`, then load the page in a browser and exercise the changed app/window; check the browser console for errors. Animation/timing changes: screenshots alone don't catch phase drift — sample the live DOM per frame (sweep/beam position, element opacity) plus mid-run and final frames, and confirm the run reaches its end state with no residue.

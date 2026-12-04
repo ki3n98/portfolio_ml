@@ -13,8 +13,8 @@ export const terminalTemplate = windowFrame({
           <span class="term__beam" aria-hidden="true"></span>
           <div class="term__masthead">
             <nav class="term__keybar" aria-label="Function keys">
-              <button type="button" data-key="help"><b>F1</b> Help</button>
-              <button type="button" data-key="resume"><b>F2</b> Resume</button>
+              <button type="button" data-key="whoami"><b>F1</b> Whoami</button>
+              <button type="button" data-key="exp"><b>F2</b> Exp</button>
               <button type="button" data-key="proj"><b>F3</b> Projects</button>
               <button type="button" data-key="contact"><b>F4</b> Contact</button>
               <button type="button" data-key="clear"><b>F5</b> Clear</button>

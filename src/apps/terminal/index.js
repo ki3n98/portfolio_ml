@@ -1,9 +1,9 @@
 import { typewriter } from '../../shared/ascii.js';
 import { S, PHOSPHORS, projects, experience, skillCount, awardCount } from './state.js';
-import { screen, crt, input, win, counts, rot, sizeUp, sizeDown, line, gap, echo, dim, cmdLink, syncPrompt, applyFontSize } from './screen.js';
+import { screen, crt, input, win, rot, sizeUp, sizeDown, line, gap, dim, cmdLink, syncPrompt, applyFontSize, echoTyped, setStatus, startRun, isCurrent } from './screen.js';
 import { CMDS, run, complete } from './commands.js';
 
-const FKEYS = { F1: 'help', F2: 'resume', F3: 'proj', F4: 'contact', F5: 'clear' };
+const FKEYS = { F1: 'whoami', F2: 'exp', F3: 'proj', F4: 'contact', F5: 'clear' };
 
 const TAGLINES = [
   'embedding → classifier at Thomson Reuters Special Services',
@@ -12,6 +12,10 @@ const TAGLINES = [
   `${awardCount}-time Best Project / Best Overall winner`,
   'available full-time January 2027',
 ];
+
+function standardStatus() {
+  return `${projects.length} projects · ${experience.length} positions · ${skillCount} tools`;
+}
 
 function cyclePhosphor() {
   CMDS.color(PHOSPHORS[(PHOSPHORS.indexOf(win.dataset.ph) + 1) % PHOSPHORS.length]);
@@ -22,7 +26,7 @@ function onInputKeydown(e) {
   else if (e.key === 'Tab') { e.preventDefault(); input.value = complete(input.value); }
   else if (e.key === 'ArrowUp') { e.preventDefault(); if (S.hi > 0) input.value = S.hist[--S.hi] || ''; }
   else if (e.key === 'ArrowDown') { e.preventDefault(); S.hi = Math.min(S.hi + 1, S.hist.length); input.value = S.hist[S.hi] || ''; }
-  else if (e.key.toLowerCase() === 'l' && e.ctrlKey) { e.preventDefault(); CMDS.clear(); }
+  else if (e.key.toLowerCase() === 'l' && e.ctrlKey) { e.preventDefault(); run('clear'); }
 }
 
 function onScreenClick(e) {
@@ -34,21 +38,30 @@ function onScreenClick(e) {
 
 function onKeybarClick(e) {
   const key = e.currentTarget?.dataset.key;
-  if (key === 'color') cyclePhosphor();
+  if (key === 'color') { cyclePhosphor(); input.focus(); }
   else if (key) run(key);
-  input.focus();
 }
 
 function onDocKeydown(e) {
   if (e.key === 'F6') { e.preventDefault(); cyclePhosphor(); input.focus(); }
-  else if (e.key in FKEYS) { e.preventDefault(); run(FKEYS[e.key]); input.focus(); }
+  else if (e.key in FKEYS) { e.preventDefault(); run(FKEYS[e.key]); }
 }
 
 async function boot() {
+  const id = startRun();
+  setStatus('rendering…');
+  crt.classList.add('running');
   line(dim('TERMINAL DOS [Version 1.0.2026]. (c) Kien Pham. All rights reserved.'));
   gap(2);
-  echo('whoami'); await CMDS.whoami();
-  gap(4); echo('help'); CMDS.help();
+  await echoTyped('whoami', id);
+  if (!isCurrent(id)) return;
+  await CMDS.whoami(undefined, id);
+  if (!isCurrent(id)) return;
+  gap(4);
+  await echoTyped('help', id);
+  if (!isCurrent(id)) return;
+  await CMDS.help(undefined, id);
+  if (!isCurrent(id)) return;
   gap(6);
   line(`  ${dim('Type')} ${cmdLink('help')} ${dim('for commands, or click anything underlined.')}`);
   gap(12);
@@ -58,7 +71,8 @@ async function boot() {
   const tick = () => typewriter(rot, '> ' + TAGLINES[i++ % TAGLINES.length], { speed: 16 });
   tick();
   setInterval(tick, 5200);
-  counts.textContent = `${projects.length} projects · ${experience.length} positions · ${skillCount} tools`;
+  setStatus(standardStatus());
+  crt.classList.remove('running');
   crt.classList.add('focused');
   input.focus();
 }

@@ -37,7 +37,7 @@ Built by **Kien Pham** - Computer Science student at CSU Long Beach, Data Scienc
 ```bash
 cd /home/kieen/portfolio_ml
 npm install    # Install Node dependencies (first time only)
-npm run dev    # Start static server on http://localhost:8000
+npm run dev    # Start static server on http://localhost:8000 (prints the site and mockups links)
 ```
 
 The server auto-reloads when you save changes to `index.html`, `src/`, or `assets/`.

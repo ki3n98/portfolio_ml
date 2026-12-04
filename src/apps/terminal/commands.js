@@ -3,23 +3,26 @@ import { textAny, scrambleBanner, FONT_NAMES, prefersReducedMotion } from '../..
 import { mountTrssDemo, stopTrssDemo } from './trss-demo.js';
 import {
   S, DIRS, PHOSPHORS, SIZE_MIN, SIZE_MAX, RESUME_PDF, GITHUB, LINKEDIN,
-  projects, experience, isWin,
+  projects, experience, awardCount, isWin, skillCount,
 } from './state.js';
 import {
-  screen, win, line, pre, gap, echo, dim, hi, link, cmdLink, pad, padVis, scroll, syncPrompt, applyFontSize,
+  screen, crt, input, win, line, pre, gap, dim, hi, link, cmdLink, pad, padVis, scroll, syncPrompt, applyFontSize,
+  echoTyped, pace, settleBanner, setStatus, startRun, isCurrent, scanlineSweep,
 } from './screen.js';
 import {
   bioBlock, projectList, expList, skillList, rootTable, dirListing, printExpDetails, openProject,
 } from './blocks.js';
 
+const STANDARD_STATUS = `${projects.length} projects · ${experience.length} positions · ${skillCount} tools`;
+
 export const CMDS = {};
 
-CMDS.help = () => {
-  [
+CMDS.help = async (_arg, id) => {
+  for (const [c, d] of [
     ['exp [n]', 'experience; n prints every bullet'],
     ['proj [n|name]', 'full cards; n|name opens the detail page'],
     ['resume', 'open the PDF'],
-    ['contact', 'email · GitHub · LinkedIn'],
+    ['contact', 'email · GitHub · LinkedIn · resume'],
     ['cd &lt;dir&gt;', 'change directory — projects · experience · skills'],
     ['ls · ls &lt;dir&gt; · dir', 'list what is here'],
     ['whoami', 'the short version of me'],
@@ -29,18 +32,22 @@ CMDS.help = () => {
     ['color amber|green|white', 'swap the phosphor'],
     ['size [n|+|-]', 'change the terminal font size'],
     ['clear · history · ver', 'housekeeping'],
-  ].forEach(([c, d]) => line(`  ${padVis(c, 28)}${dim(escapeHtml(d))}`));
+  ]) {
+    if (!isCurrent(id)) return;
+    line(`  ${padVis(c, 28)}${dim(escapeHtml(d))}`);
+    await pace(55);
+  }
 };
 
 const dirArg = arg => (arg || '').toLowerCase().replace(/\/+$/, '').trim();
 
-CMDS.ls = arg => {
+CMDS.ls = async (arg, id) => {
   const a = dirArg(arg);
-  if (!a) return S.cwd ? dirListing(S.cwd) : rootTable();
-  if (DIRS.includes(a)) return dirListing(a);
+  if (!a) return S.cwd ? dirListing(S.cwd, id) : rootTable(id);
+  if (DIRS.includes(a)) return dirListing(a, id);
   line(`  Invalid directory: ${escapeHtml(arg)}`, 'err');
 };
-CMDS.dir = arg => CMDS.ls(arg);
+CMDS.dir = (arg, id) => CMDS.ls(arg, id);
 
 CMDS.cd = arg => {
   const a = dirArg(arg);
@@ -50,45 +57,69 @@ CMDS.cd = arg => {
   syncPrompt();
 };
 
-CMDS.whoami = async () => {
+CMDS.whoami = async (_arg, id) => {
   const art = await textAny('KIEN PHAM', S.bannerFont);
-  scrambleBanner(pre(art, 'banner'), art);
+  const bannerEl = pre(art, 'banner');
+  scrambleBanner(bannerEl, art);
+  await settleBanner(bannerEl, art, id);
+  if (!isCurrent(id)) return;
   line(`  ${dim('Data Scientist · NLP + computer vision · Southern California')}`);
+  await pace(110);
+  if (!isCurrent(id)) return;
   gap(4);
-  bioBlock();
+  await bioBlock(id);
 };
 
-CMDS.proj = async arg => (arg ? openProject(arg) : projectList());
-CMDS.open = arg => openProject(arg);
-CMDS.cat = arg => (/resume|pdf/i.test(arg || '') ? CMDS.resume() : CMDS.proj(arg));
+CMDS.proj = async (arg, id) => (arg ? openProject(arg, id) : projectList(id));
+CMDS.open = (arg, id) => openProject(arg, id);
+CMDS.cat = (arg, id) => (/resume|pdf/i.test(arg || '') ? CMDS.resume() : CMDS.proj(arg, id));
 CMDS.resume = () => line(`  Opening resume.pdf …  ${link(RESUME_PDF, 'Kien_Pham_resume.pdf')}`);
 CMDS.contact = () => {
   line(`  email     ${link('mailto:kienp98@gmail.com', 'kienp98@gmail.com')}`);
   line(`  github    ${link(GITHUB, 'github.com/ki3n98')}`);
   line(`  linkedin  ${link(LINKEDIN, 'linkedin.com/in/kien-t-pham')}`);
+  line(`  resume    ${link(RESUME_PDF, 'Kien_Pham_resume.pdf')}`);
 };
-CMDS.awards = () => {
-  projects.filter(isWin).forEach(p => line(`  <span class="star">★</span> ${escapeHtml(p.award)} — ${escapeHtml(p.title)}`));
+CMDS.awards = async (_arg, id) => {
+  for (const p of projects.filter(isWin)) {
+    if (!isCurrent(id)) return;
+    line(`  <span class="star">★</span> ${escapeHtml(p.award)} — ${escapeHtml(p.title)}`);
+    await pace(35);
+  }
+  if (!isCurrent(id)) return;
   line('  <span class="star">★</span> AIS Datathon 2026');
+  await pace(35);
+  if (!isCurrent(id)) return;
   line('  <span class="star">★</span> Senior Design — department showcase');
 };
-CMDS.paper = () => {
+CMDS.paper = async (_arg, id) => {
   line('  Vision-Based Distracted Driving Detection ' + dim('· with Dr. Amir Ghasemkhani'));
+  await pace(35);
+  if (!isCurrent(id)) return;
   line(`  ${dim('6th Annual Computer Science Conference for CSU Undergraduates — Feb 2026')}`);
+  await pace(35);
+  if (!isCurrent(id)) return;
   gap(2);
   line(`  YOLOv11 mAP@.50:.95 = 0.604 at ${hi('86.1 FPS')} on an RTX 3080, ~half the parameters.`);
+  await pace(35);
+  if (!isCurrent(id)) return;
   line('  Faster R-CNN scored lowest (0.443 mAP) and ran ' + hi('16× slower') + ' — so the usual');
+  await pace(35);
+  if (!isCurrent(id)) return;
   line(`  ${dim('two-stage-is-better assumption needed benchmarking on this data.')}`);
+  await pace(35);
+  if (!isCurrent(id)) return;
   gap(2);
   line(`  ${link('assets/resume/Distracted_Driving_Detection___Kien-2.pdf', 'Read the paper (PDF)')}`);
 };
 
-function playTrssDemo(e) {
+function playTrssDemo(e, id) {
   stopTrssDemo();
   screen.innerHTML = '';
   const reduced = prefersReducedMotion();
   mountTrssDemo(screen, { onDone: () => {
-    printExpDetails(e);
+    if (!isCurrent(id)) return;
+    printExpDetails(e, id);
     const demo = screen.querySelector('.trss-demo');
     if (!demo) return;
     const top = Math.min(demo.offsetHeight, screen.scrollHeight - screen.clientHeight);
@@ -98,32 +129,39 @@ function playTrssDemo(e) {
   if (!reduced) screen.scrollTop = 0;
 }
 
-CMDS.exp = arg => {
-  if (!arg) return expList();
+CMDS.exp = async (arg, id) => {
+  if (!arg) return expList(id);
   const e = experience[Number(arg) - 1];
   if (!e) return line('  File not found.', 'err');
-  if (e.entry === 'trss') return playTrssDemo(e);
+  if (e.entry === 'trss') return playTrssDemo(e, id);
   stopTrssDemo();
-  return printExpDetails(e);
+  return printExpDetails(e, id);
 };
-CMDS.skills = () => skillList();
+CMDS.skills = (_arg, id) => skillList(id);
 
-CMDS.fonts = () => {
+CMDS.fonts = async (_arg, id) => {
   line(`  banner ${hi(escapeHtml(S.bannerFont))} · detail ${hi(escapeHtml(S.detailFont))} — ${dim('type: font <number|name>')}`);
+  await pace(35);
+  if (!isCurrent(id)) return;
   gap(2);
   for (let i = 0; i < FONT_NAMES.length; i += 3) {
+    if (!isCurrent(id)) return;
     line('  ' + [0, 1, 2].map(k => {
       const f = FONT_NAMES[i + k];
       return f ? `<span class="cmdlink" data-cmd="font ${escapeHtml(f)}">${pad(`[${i + k + 1}] ${f}`, 22)}</span>` : '';
     }).join(''));
+    await pace(35);
   }
 };
-CMDS.font = async arg => {
+CMDS.font = async (arg, id) => {
   const n = Number(arg);
   const name = arg && !Number.isNaN(n) ? FONT_NAMES[n - 1] : arg;
   if (!name) return line('  Usage: font <number|name>', 'err');
   const art = await textAny('KIEN PHAM', name);
-  scrambleBanner(pre(art, 'banner'), art);
+  const bannerEl = pre(art, 'banner');
+  scrambleBanner(bannerEl, art);
+  await settleBanner(bannerEl, art, id);
+  if (!isCurrent(id)) return;
   S.bannerFont = name;
   line(`  banner → ${hi(escapeHtml(name))}`);
 };
@@ -148,8 +186,17 @@ CMDS.size = arg => {
   line(`  font size → ${hi(n + 'px')}`);
 };
 
-CMDS.clear = () => { stopTrssDemo(); screen.innerHTML = ''; line(dim('Screen cleared. Type ' + cmdLink('help') + ' to start over.')); };
-CMDS.cls = () => CMDS.clear();
+CMDS.clear = async (_arg, id) => {
+  stopTrssDemo();
+  if (!prefersReducedMotion()) {
+    const lines = [...screen.querySelectorAll('.ln')];
+    await scanlineSweep(id, lines);
+  }
+  screen.innerHTML = '';
+  if (!isCurrent(id)) return;
+  line(dim('Screen cleared. Type ' + cmdLink('help') + ' to start over.'));
+};
+CMDS.cls = (arg, id) => CMDS.clear(arg, id);
 CMDS.history = () => S.hist.forEach((c, i) => line(`  ${pad(i + 1, 2)}  ${escapeHtml(c)}`));
 CMDS.ver = () => line(`  TERMINAL DOS [Version 1.0.2026] — portfolio build`);
 CMDS.date = () => line('  ' + new Date().toLocaleString());
@@ -161,8 +208,8 @@ export const ALIASES = { '?': 'help', w: 'whoami', e: 'exp', experience: 'exp', 
 
 export async function run(raw) {
   const s = raw.trim();
-  if (!s) return echo('');
-  echo(s);
+  if (!s) return;
+  const id = startRun();
   S.hist.push(s);
   S.hi = S.hist.length;
   const cmd = s.split(/\s+/)[0];
@@ -173,14 +220,23 @@ export async function run(raw) {
     key = parts.shift();
     arg = [...parts, arg].filter(Boolean).join(' ');
   }
+  setStatus('rendering…');
+  input.blur();
+  crt.classList.add('running');
+  await echoTyped(s, id);
+  if (!isCurrent(id)) return;
   const fn = CMDS[key];
   if (!fn) {
     line(`  '${escapeHtml(cmd)}' is not recognized as an internal or external command,`, 'err');
     line(`  operable program or batch file.  ${dim('Type')} ${cmdLink('help')}`, 'err');
     gap(2);
-    return;
+  } else {
+    await fn(arg, id);
   }
-  await fn(arg);
+  if (!isCurrent(id)) return;
+  setStatus((key === 'clear' || key === 'cls') ? 'screen cleared' : STANDARD_STATUS);
+  crt.classList.remove('running');
+  input.focus();
   scroll();
 }
 
