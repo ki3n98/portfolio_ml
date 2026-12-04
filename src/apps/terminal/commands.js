@@ -6,7 +6,7 @@ import {
   projects, experience, awardCount, isWin, skillCount,
 } from './state.js';
 import {
-  screen, crt, input, win, line, pre, gap, dim, hi, link, cmdLink, pad, padVis, scroll, syncPrompt, applyFontSize,
+  screen, crt, input, win, line, pre, gap, dim, hi, link, cmdLink, pad, padVis, syncPrompt, applyFontSize,
   echoTyped, pace, settleBanner, setStatus, startRun, isCurrent, scanlineSweep,
 } from './screen.js';
 import {
@@ -237,7 +237,6 @@ export async function run(raw) {
   setStatus((key === 'clear' || key === 'cls') ? 'screen cleared' : STANDARD_STATUS);
   crt.classList.remove('running');
   input.focus();
-  scroll();
 }
 
 const VERBS = [...new Set([...Object.keys(CMDS), ...Object.keys(ALIASES)])].sort();

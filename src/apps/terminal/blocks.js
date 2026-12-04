@@ -2,7 +2,7 @@ import { escapeHtml } from '../../shared/utils.js';
 import { textAny } from '../../shared/ascii.js';
 import { PROJECT_DETAILS } from '../../data/project-details.js';
 import { S, projects, experience, skillGroups, awardCount, skillCount, cwdPath, resolveProject } from './state.js';
-import { line, pre, block, scroll, gap, rule, dim, hi, link, cmdLink, indentBlock, pace, isCurrent } from './screen.js';
+import { line, pre, block, gap, rule, dim, hi, link, cmdLink, indentBlock, pace, isCurrent } from './screen.js';
 
 async function paced(id, ms = 35) {
   await pace(ms);
@@ -37,7 +37,6 @@ export async function projectList(id) {
       <div class="item__meta"><span class="chips">${(p.tags || []).slice(0, 6).map(t => `<span class="chip">${escapeHtml(t)}</span>`).join('')}</span><span class="item__links">${linkBtns(p)}</span></div>`);
     if (!await paced(id)) return;
   }
-  scroll();
 }
 
 export async function expList(id, { full = false } = {}) {
@@ -53,7 +52,6 @@ export async function expList(id, { full = false } = {}) {
       ${e.links ? `<div class="item__meta"><span class="item__links">${e.links.map(([u, l]) => link(u, l)).join('  ')}</span></div>` : ''}`);
     if (!await paced(id)) return;
   }
-  scroll();
 }
 
 export async function skillList(id) {
@@ -107,7 +105,6 @@ export async function dirListing(dir, id) {
       if (!await paced(id)) return;
     }
   }
-  scroll();
 }
 
 export async function printExpDetails(e, id) {
@@ -166,7 +163,6 @@ export async function openProject(arg, id) {
   if (p.hubImage) {
     const name = p.hubImage.split('/').pop().toUpperCase();
     block('ln media', `<div class="media__titlebar"><span>C:\\PROJECTS\\${escapeHtml(name)}</span><span class="media__dot"></span></div><img class="media__img" src="${escapeHtml(p.hubImage)}" alt="${escapeHtml(p.title)}" /><div class="media__bar"><span>▲ ${escapeHtml(p.title.toUpperCase())}</span><span>IMG</span></div>`);
-    scroll();
     if (!await paced(id)) return;
   }
   const d = PROJECT_DETAILS[p.title];

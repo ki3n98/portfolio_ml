@@ -18,7 +18,6 @@ const promptBar = $('#term-ps1');
 export function reveal(el) {
   if (prefersReducedMotion()) return;
   if (!el.textContent.trim()) return;
-  let i = 0;
   const nodes = [];
   (function walk(node) {
     for (const child of [...node.childNodes]) {
@@ -26,6 +25,7 @@ export function reveal(el) {
       else walk(child);
     }
   })(el);
+  const words = [];
   for (const node of nodes) {
     const frag = document.createDocumentFragment();
     for (const part of node.data.split(/(\s+)/)) {
@@ -33,18 +33,32 @@ export function reveal(el) {
       if (/^\s+$/.test(part)) { frag.appendChild(document.createTextNode(part)); continue; }
       const w = document.createElement('span');
       w.className = 'wd';
-      w.style.setProperty('--i', Math.min(i, 28));
       w.textContent = part;
       frag.appendChild(w);
-      i++;
+      words.push(w);
     }
     node.parentNode.replaceChild(frag, node);
+  }
+  const n = words.length;
+  if (n > 1) {
+    const budget = Math.min(n * 9, 650);
+    for (let i = 0; i < n; i++) {
+      words[i].style.animationDelay = (i / (n - 1) * budget) + 'ms';
+    }
   }
 }
 
 export function scroll() {
-  screen.scrollTop = screen.scrollHeight;
   return screen.lastElementChild;
+}
+
+// Keeps the view anchored where the typed command was echoed: the echo row
+// stays at the top of the screen and output grows downward from there.
+let anchor = null;
+function pin() {
+  if (!anchor) return;
+  const top = Math.max(0, anchor.offsetTop);
+  if (screen.scrollTop !== top) screen.scrollTop = top;
 }
 
 export function rawLine(html = '', cls = '') {
@@ -52,7 +66,7 @@ export function rawLine(html = '', cls = '') {
   d.className = 'ln' + (cls ? ' ' + cls : '');
   d.innerHTML = html;
   screen.appendChild(d);
-  scroll();
+  pin();
   return d;
 }
 
@@ -68,7 +82,8 @@ export function pre(text, cls = '') {
   p.textContent = text;
   screen.appendChild(p);
   if (cls !== 'banner') reveal(p);
-  return scroll();
+  pin();
+  return p;
 }
 
 export function block(className, html, cmd) {
@@ -78,6 +93,7 @@ export function block(className, html, cmd) {
   d.innerHTML = html;
   screen.appendChild(d);
   reveal(d);
+  pin();
   return d;
 }
 
@@ -120,6 +136,7 @@ export function isCurrent(id) {
 
 // Starts a run: aborts any in-flight echo, pending waits, and reveals a fresh id.
 export function startRun() {
+  anchor = null;
   runId++;
   const rs = pendingWaits.splice(0);
   rs.forEach(r => r());
@@ -152,13 +169,15 @@ export function setStatus(text) {
 export async function echoTyped(cmd, id) {
   const echo = rawLine(`<span class="cmd"><span class="ps1">${escapeHtml(ps1())}</span> <span class="echo-typed"></span><span class="echo-caret" aria-hidden="true">█</span></span>`);
   echo.classList.add('echo-pending');
+  anchor = echo;
+  // Keep the view anchored where the command was typed; never auto-scroll to the bottom.
+  pin();
   const typed = echo.querySelector('.echo-typed');
   const caret = echo.querySelector('.echo-caret');
   if (prefersReducedMotion()) {
     typed.textContent = cmd;
     caret.remove();
     echo.classList.remove('echo-pending');
-    scroll();
     return echo;
   }
   for (let i = 0; i < cmd.length; i++) {
@@ -171,7 +190,6 @@ export async function echoTyped(cmd, id) {
   if (!isCurrent(id)) return echo;
   caret.remove();
   echo.classList.remove('echo-pending');
-  scroll();
   return echo;
 }
 
