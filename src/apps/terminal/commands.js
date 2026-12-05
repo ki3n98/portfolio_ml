@@ -3,14 +3,14 @@ import { textAny, scrambleBanner, FONT_NAMES, prefersReducedMotion } from '../..
 import { mountTrssDemo, stopTrssDemo } from './trss-demo.js';
 import {
   S, DIRS, PHOSPHORS, SIZE_MIN, SIZE_MAX, RESUME_PDF, GITHUB, LINKEDIN,
-  projects, experience, awardCount, isWin, skillCount,
+  projects, experience, awardCount, isWin, skillCount, resolveProject,
 } from './state.js';
 import {
   screen, crt, input, win, line, pre, gap, dim, hi, link, cmdLink, pad, padVis, syncPrompt, applyFontSize,
   echoTyped, pace, settleBanner, setStatus, startRun, isCurrent, scanlineSweep,
 } from './screen.js';
 import {
-  bioBlock, projectList, expList, skillList, rootTable, dirListing, printExpDetails, openProject,
+  bioBlock, projectList, expList, skillList, rootTable, dirListing, printExpDetails, openProject, expBanner,
 } from './blocks.js';
 
 const STANDARD_STATUS = `${projects.length} projects · ${experience.length} positions · ${skillCount} tools`;
@@ -70,8 +70,16 @@ CMDS.whoami = async (_arg, id) => {
   await bioBlock(id);
 };
 
-CMDS.proj = async (arg, id) => (arg ? openProject(arg, id) : projectList(id));
-CMDS.open = (arg, id) => openProject(arg, id);
+// Sweep before a project detail page — but only once the name resolves,
+// so a typo still just prints the error instead of wiping the screen.
+async function showProject(arg, id) {
+  if (resolveProject(arg) < 0) return openProject(arg, id);
+  if (!await sweepClear(id)) return;
+  return openProject(arg, id);
+}
+
+CMDS.proj = async (arg, id) => (arg ? showProject(arg, id) : projectList(id));
+CMDS.open = (arg, id) => showProject(arg, id);
 CMDS.cat = (arg, id) => (/resume|pdf/i.test(arg || '') ? CMDS.resume() : CMDS.proj(arg, id));
 CMDS.resume = () => line(`  Opening resume.pdf …  ${link(RESUME_PDF, 'Kien_Pham_resume.pdf')}`);
 CMDS.contact = () => {
@@ -113,13 +121,26 @@ CMDS.paper = async (_arg, id) => {
   line(`  ${link('assets/resume/Distracted_Driving_Detection___Kien-2.pdf', 'Read the paper (PDF)')}`);
 };
 
-function playTrssDemo(e, id) {
+// Sweep the previous output away like `clear` instead of an instant wipe;
+// false means a newer run took over and the caller must stop.
+async function sweepClear(id) {
   stopTrssDemo();
+  const prev = [...screen.querySelectorAll('.ln')];
+  if (prev.length) await scanlineSweep(id, prev);
+  if (!isCurrent(id)) return false;
   screen.innerHTML = '';
+  return true;
+}
+
+async function playTrssDemo(e, id) {
+  if (!await sweepClear(id)) return;
+  await expBanner(e);
+  if (!isCurrent(id)) return;
   const reduced = prefersReducedMotion();
   mountTrssDemo(screen, { onDone: () => {
     if (!isCurrent(id)) return;
-    printExpDetails(e, id);
+    // The banner already printed above the demo panel.
+    printExpDetails(e, id, { banner: false });
     const demo = screen.querySelector('.trss-demo');
     if (!demo) return;
     const top = Math.min(demo.offsetHeight, screen.scrollHeight - screen.clientHeight);
@@ -134,7 +155,7 @@ CMDS.exp = async (arg, id) => {
   const e = experience[Number(arg) - 1];
   if (!e) return line('  File not found.', 'err');
   if (e.entry === 'trss') return playTrssDemo(e, id);
-  stopTrssDemo();
+  if (!await sweepClear(id)) return;
   return printExpDetails(e, id);
 };
 CMDS.skills = (_arg, id) => skillList(id);
@@ -163,7 +184,8 @@ CMDS.font = async (arg, id) => {
   await settleBanner(bannerEl, art, id);
   if (!isCurrent(id)) return;
   S.bannerFont = name;
-  line(`  banner → ${hi(escapeHtml(name))}`);
+  S.detailFont = name;
+  line(`  banner + detail pages → ${hi(escapeHtml(name))}`);
 };
 
 CMDS.color = arg => {

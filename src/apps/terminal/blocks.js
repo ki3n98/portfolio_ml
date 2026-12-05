@@ -4,6 +4,12 @@ import { PROJECT_DETAILS } from '../../data/project-details.js';
 import { S, projects, experience, skillGroups, awardCount, skillCount, cwdPath, resolveProject } from './state.js';
 import { line, pre, block, gap, rule, dim, hi, link, cmdLink, indentBlock, pace, isCurrent } from './screen.js';
 
+// Fast stagger for list-style output so sections cascade quickly.
+const FAST = { step: 4, cap: 250 };
+// Cards reveal line-by-line: per-word stagger on ~270-word cards compresses
+// below frame rate and reads choppy.
+const CARD = { step: 24, cap: 250, lines: true };
+
 async function paced(id, ms = 35) {
   await pace(ms);
   return isCurrent(id);
@@ -31,11 +37,11 @@ export async function projectList(id) {
   for (let i = 0; i < projects.length; i++) {
     const p = projects[i];
     const n = i + 1;
-    block('ln item', `
+    const el = block('ln item', `
       <div class="item__head"><span class="item__n">[${n}]</span><span class="item__title" data-cmd="proj ${n}">${escapeHtml(p.title)}</span>${p.award ? ` <span class="chip--win"><span class="star">★</span> ${escapeHtml(p.award)}</span>` : ''}<span class="item__role">${escapeHtml(p.role || '')}</span></div>
       <p class="item__body">${escapeHtml(p.desc)}</p>
-      <div class="item__meta"><span class="chips">${(p.tags || []).slice(0, 6).map(t => `<span class="chip">${escapeHtml(t)}</span>`).join('')}</span><span class="item__links">${linkBtns(p)}</span></div>`);
-    if (!await paced(id)) return;
+      <div class="item__meta"><span class="chips">${(p.tags || []).slice(0, 6).map(t => `<span class="chip">${escapeHtml(t)}</span>`).join('')}</span><span class="item__links">${linkBtns(p)}</span></div>`, undefined, CARD);
+    if (!await paced(id, (el._revealMs || 0) + 60)) return;
   }
 }
 
@@ -43,25 +49,25 @@ export async function expList(id, { full = false } = {}) {
   for (let i = 0; i < experience.length; i++) {
     const e = experience[i];
     const shown = full ? e.bullets : e.bullets.slice(0, 4);
-    block('ln item', `
+    const el = block('ln item', `
       <div class="item__head"><span class="item__n">[${i + 1}]</span><span class="item__title" data-cmd="exp ${i + 1}">${escapeHtml(e.org)}</span><span class="item__dates">${escapeHtml(e.dates)}</span></div>
       <p class="item__sub">${escapeHtml(e.role)}</p>
       ${e.context ? `<p class="item__ctx">${escapeHtml(e.context)}</p>` : ''}
       <ul class="bul">${shown.map(b => `<li>${b}</li>`).join('')}</ul>
       ${!full && e.bullets.length > 4 ? `<p class="item__ctx">${dim(`… ${e.bullets.length - 4} more — click the heading or type`)} ${cmdLink('exp ' + (i + 1))}</p>` : ''}
-      ${e.links ? `<div class="item__meta"><span class="item__links">${e.links.map(([u, l]) => link(u, l)).join('  ')}</span></div>` : ''}`);
-    if (!await paced(id)) return;
+      ${e.links ? `<div class="item__meta"><span class="item__links">${e.links.map(([u, l]) => link(u, l)).join('  ')}</span></div>` : ''}`, undefined, CARD);
+    if (!await paced(id, (el._revealMs || 0) + 60)) return;
   }
 }
 
 export async function skillList(id) {
   for (const g of skillGroups) {
-    line(`  ${hi(escapeHtml(g.name))}`);
-    if (!await paced(id)) return;
+    const h = line(`  ${hi(escapeHtml(g.name))}`, '', FAST);
+    if (!await paced(id, (h._revealMs || 0) + 20)) return;
     const cells = g.skills.map(([l]) => '  ' + l);
     for (let i = 0; i < cells.length; i += 3) {
-      line('  ' + [0, 1, 2].map(k => `<span class="skcell${k === 2 ? ' skcell--last' : ''}">${escapeHtml(cells[i + k] || '')}</span>`).join(''));
-      if (!await paced(id)) return;
+      const r = line('  ' + [0, 1, 2].map(k => `<span class="skcell${k === 2 ? ' skcell--last' : ''}">${escapeHtml(cells[i + k] || '')}</span>`).join(''), '', FAST);
+      if (!await paced(id, (r._revealMs || 0) + 20)) return;
     }
   }
 }
@@ -90,24 +96,56 @@ export async function dirListing(dir, id) {
     for (let i = 0; i < projects.length; i++) {
       const p = projects[i];
       const n = i + 1;
-      block('ln item-lite', `  <span class="item-lite__n">[${n}]</span> <span class="item-lite__title">${escapeHtml(p.title)}</span> <span class="dim">— ${escapeHtml(p.award || p.role || '')}</span>`, `proj ${n}`);
-      if (!await paced(id)) return;
+      const el = block('ln item-lite', `  <span class="item-lite__n">[${n}]</span> <span class="item-lite__title">${escapeHtml(p.title)}</span> <span class="dim">— ${escapeHtml(p.award || p.role || '')}</span>`, `proj ${n}`, FAST);
+      if (!await paced(id, (el._revealMs || 0) + 20)) return;
     }
   } else if (dir === 'experience') {
     for (let i = 0; i < experience.length; i++) {
       const e = experience[i];
-      block('ln item-lite', `  <span class="item-lite__n">[${i + 1}]</span> <span class="item-lite__title">${escapeHtml(e.org)}</span> <span class="dim">— ${escapeHtml(e.dates)}</span>`, `exp ${i + 1}`);
-      if (!await paced(id)) return;
+      const el = block('ln item-lite', `  <span class="item-lite__n">[${i + 1}]</span> <span class="item-lite__title">${escapeHtml(e.org)}</span> <span class="dim">— ${escapeHtml(e.dates)}</span>`, `exp ${i + 1}`, FAST);
+      if (!await paced(id, (el._revealMs || 0) + 20)) return;
     }
   } else {
     for (const g of skillGroups) {
-      line(`  ${hi(escapeHtml(g.name))} <span class="dim">— ${g.skills.length} tools</span>`);
-      if (!await paced(id)) return;
+      const l = line(`  ${hi(escapeHtml(g.name))} <span class="dim">— ${g.skills.length} tools</span>`, '', FAST);
+      if (!await paced(id, (l._revealMs || 0) + 20)) return;
     }
   }
 }
 
-export async function printExpDetails(e, id) {
+function fitBannerWidth(el) {
+  // Banners never wrap; shrink the font until the widest line fits.
+  let px = parseFloat(getComputedStyle(el).fontSize);
+  for (let i = 0; i < 30 && el.scrollWidth > el.clientWidth && px > 6; i++) {
+    px = Math.max(6, px * (el.clientWidth / el.scrollWidth) * 0.98);
+    el.style.fontSize = px.toFixed(2) + 'px';
+  }
+  return px;
+}
+
+export async function expBanner(e) {
+  const banner = text => pre(indentBlock(text), 'banner');
+  let el = await banner(await textAny(e.org, S.detailFont));
+  if (fitBannerWidth(el) < 13 && e.org.includes(' ')) {
+    // Very long org: two FIGlet rows keep the art at full size.
+    const words = e.org.split(' ');
+    let best = 1, diff = Infinity;
+    for (let i = 1; i < words.length; i++) {
+      const d = Math.abs(words.slice(0, i).join(' ').length - words.slice(i).join(' ').length);
+      if (d < diff) { diff = d; best = i; }
+    }
+    el.remove();
+    el = await banner(await textAny(words.slice(0, best).join(' ') + '\n' + words.slice(best).join(' '), S.detailFont));
+    fitBannerWidth(el);
+  }
+  gap(2);
+}
+
+export async function printExpDetails(e, id, { banner = true } = {}) {
+  if (banner) {
+    await expBanner(e);
+    if (!await paced(id)) return;
+  }
   gap(2);
   line(`  ${hi(escapeHtml(e.org))}  ${dim(escapeHtml(e.dates))}`);
   if (!await paced(id)) return;

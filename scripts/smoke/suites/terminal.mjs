@@ -19,7 +19,8 @@ export default async function terminal({ page, check, isOpen, open, click, shot 
   await typeCmd('cd projects');
   await typeCmd('ls');
   await page.evaluate(() => document.querySelector('#term-screen .item-lite[data-cmd^="proj"]').click());
-  await page.waitForTimeout(800);
+  // Detail pages sweep-clear first, so the pane arrives after the transition.
+  await page.waitForFunction(() => document.getElementById('term-screen').textContent.includes('ARCHITECTURE'), undefined, { timeout: 8000 }).catch(() => {});
   check(await page.evaluate(() => document.getElementById('term-screen').textContent.includes('ARCHITECTURE')), 'clicking a project bare-listing line did not open the detail pane');
   await shot('21-hub-terminal.png');
   await click('#window-portfolio [data-minimize]');

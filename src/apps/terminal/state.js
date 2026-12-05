@@ -21,7 +21,7 @@ export const awardCount = projects.filter(isWin).length + 1;
 export const skillCount = skillGroups.reduce((n, g) => n + g.skills.length, 0);
 
 // Session-only: the site never writes to storage.
-export const S = { hist: [], hi: -1, bannerFont: 'ANSI Shadow', detailFont: 'Standard', cwd: '', fontSize: 14 };
+export const S = { hist: [], hi: -1, bannerFont: 'ANSI Shadow', detailFont: 'ANSI Shadow', cwd: '', fontSize: 14 };
 
 export const cwdPath = () => ROOT_PATH + (S.cwd ? '\\' + S.cwd[0].toUpperCase() + S.cwd.slice(1) : '');
 export const ps1 = () => cwdPath() + '>';

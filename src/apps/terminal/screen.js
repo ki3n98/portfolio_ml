@@ -15,9 +15,24 @@ const sizeVal = $('#term-sizeval');
 const promptBar = $('#term-ps1');
 
 // Wraps each word in a span so CSS can stagger its fade-in via --i.
-export function reveal(el) {
-  if (prefersReducedMotion()) return;
-  if (!el.textContent.trim()) return;
+// `lines` mode instead fades whole block children (div/p/li) in sequence —
+// per-word stagger on a long card compresses below frame rate and reads choppy.
+// Returns total reveal duration in ms (last delay + wd-in duration) so
+// callers can pace sequential output; 0 for reduced-motion or no words.
+export function reveal(el, opts = {}) {
+  const { step = 9, cap = 650, lines = false } = opts;
+  if (prefersReducedMotion()) return 0;
+  if (!el.textContent.trim()) return 0;
+  if (lines) {
+    const units = [...el.querySelectorAll(':scope > *')].flatMap(u => (u.tagName === 'UL' ? [...u.children] : [u]));
+    if (units.length < 2) return 90;
+    const budget = Math.min((units.length - 1) * step, cap);
+    units.forEach((u, i) => {
+      u.classList.add('wd');
+      u.style.animationDelay = (i / (units.length - 1) * budget) + 'ms';
+    });
+    return budget + 90;
+  }
   const nodes = [];
   (function walk(node) {
     for (const child of [...node.childNodes]) {
@@ -40,12 +55,13 @@ export function reveal(el) {
     node.parentNode.replaceChild(frag, node);
   }
   const n = words.length;
+  const budget = n > 1 ? Math.min(n * step, cap) : 0;
   if (n > 1) {
-    const budget = Math.min(n * 9, 650);
     for (let i = 0; i < n; i++) {
       words[i].style.animationDelay = (i / (n - 1) * budget) + 'ms';
     }
   }
+  return budget + 90;
 }
 
 export function scroll() {
@@ -55,10 +71,25 @@ export function scroll() {
 // Keeps the view anchored where the typed command was echoed: the echo row
 // stays at the top of the screen and output grows downward from there.
 let anchor = null;
+let pinAnim = 0;
 function pin() {
   if (!anchor) return;
   const top = Math.max(0, anchor.offsetTop);
-  if (screen.scrollTop !== top) screen.scrollTop = top;
+  if (screen.scrollTop === top) { pinAnim++; return; }
+  // A tall block can outgrow the viewport in one append; snapping scrollTop
+  // reads as a jump, so ease into the new position instead.
+  if (prefersReducedMotion()) { screen.scrollTop = top; return; }
+  const from = screen.scrollTop;
+  const dist = top - from;
+  const DUR = 220;
+  const t0 = performance.now();
+  const token = ++pinAnim;
+  (function step(now) {
+    if (token !== pinAnim) return;
+    const t = Math.min(1, (now - t0) / DUR);
+    screen.scrollTop = from + dist * (1 - Math.pow(1 - t, 3));
+    if (t < 1) requestAnimationFrame(step);
+  })(t0);
 }
 
 export function rawLine(html = '', cls = '') {
@@ -70,9 +101,9 @@ export function rawLine(html = '', cls = '') {
   return d;
 }
 
-export function line(html = '', cls = '') {
+export function line(html = '', cls = '', opts) {
   const d = rawLine(html, cls);
-  reveal(d);
+  d._revealMs = reveal(d, opts);
   return d;
 }
 
@@ -86,13 +117,13 @@ export function pre(text, cls = '') {
   return p;
 }
 
-export function block(className, html, cmd) {
+export function block(className, html, cmd, opts) {
   const d = document.createElement('div');
   d.className = className;
   if (cmd) d.dataset.cmd = cmd;
   d.innerHTML = html;
   screen.appendChild(d);
-  reveal(d);
+  d._revealMs = reveal(d, opts);
   pin();
   return d;
 }
@@ -137,6 +168,7 @@ export function isCurrent(id) {
 // Starts a run: aborts any in-flight echo, pending waits, and reveals a fresh id.
 export function startRun() {
   anchor = null;
+  pinAnim++;
   runId++;
   const rs = pendingWaits.splice(0);
   rs.forEach(r => r());
