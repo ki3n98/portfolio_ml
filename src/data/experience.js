@@ -16,6 +16,19 @@ export const PORTFOLIO_EXPERIENCE = [
       'Made predictions easier for law enforcement to audit using SHAP and TF-IDF + Logistic Regression coefficients, trained on 2024-only, 2025-only, and pooled data. This surfaced language signals that stayed consistent across years.',
       'Presented the findings to stakeholders across the company and explained the modeling work to non-technical audiences. The result was a recommendation to ship text as a second detection signal.',
     ],
+    detail: {
+      stats: [
+        { k: 'RECALL', v: '0.620 → 0.795', delta: '(+28%)' },
+        { k: 'F1',     v: '0.50  → 0.64' },
+        { k: 'CASES',  v: '+23%', note: 'vs image-only' },
+      ],
+      bullets: [
+        'embedding → classifier pipeline flagged juvenile-risk escort ads',
+        'combined with the image model → ~350 more confirmed cases per 6,000 ads',
+        'caught the leaderboard trap — 2025 winners collapsed on held-out 2024 ads; recommended the stable model (0.744 recall) and proposed drift monitoring',
+        'SHAP explainability; presented to stakeholders → shipped as 2nd signal',
+      ],
+    },
     tags: ['Embedding → Classifier', 'OpenAI Embeddings', 'Logistic Regression', 'Zero-shot LLM', 'TF-IDF', 'SHAP', 'Concept Drift'],
   },
   {

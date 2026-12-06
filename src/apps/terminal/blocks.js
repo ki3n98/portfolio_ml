@@ -2,7 +2,7 @@ import { escapeHtml } from '../../shared/utils.js';
 import { textAny } from '../../shared/ascii.js';
 import { PROJECT_DETAILS } from '../../data/project-details.js';
 import { S, projects, experience, skillGroups, awardCount, skillCount, cwdPath, resolveProject } from './state.js';
-import { line, pre, block, gap, rule, dim, hi, link, cmdLink, indentBlock, pace, isCurrent } from './screen.js';
+import { screen, line, pre, block, gap, rule, dim, hi, link, cmdLink, indentBlock, pace, isCurrent } from './screen.js';
 
 // Fast stagger for list-style output so sections cascade quickly.
 const FAST = { step: 4, cap: 250 };
@@ -152,11 +152,28 @@ export async function printExpDetails(e, id, { banner = true } = {}) {
   line(`  ${dim(escapeHtml(e.role))}`);
   if (!await paced(id)) return;
   if (e.context) {
-    pre(indentBlock(e.context));
+    // .ctx indents via padding so soft-wrapped lines align too (no leading spaces).
+    pre(e.context, 'ctx');
     if (!await paced(id)) return;
   }
   gap(2);
-  line(`<ul class="bul">${e.bullets.map(b => `<li>${b}</li>`).join('')}</ul>`);
+  if (e.detail) {
+    const chars = Math.max(20, Math.floor(screen.clientWidth / 7.2));
+    line(`  ${hi('── RESULTS ')}<span class="faint">${'─'.repeat(Math.max(6, chars - 14))}</span>`, 'sect-head');
+    if (!await paced(id)) return;
+    for (const s of e.detail.stats) {
+      const tail = s.delta ? `   <span class="acc">${escapeHtml(s.delta)}</span>`
+        : s.note ? `   <span class="dim">${escapeHtml(s.note)}</span>` : '';
+      line(`   <span class="dim">${escapeHtml(s.k.padEnd(9))}</span><span class="hi">${escapeHtml(s.v.padEnd(16))}</span>${tail}`, 'stat-row');
+      if (!await paced(id)) return;
+    }
+    line(`<span class="faint">${'─'.repeat(Math.max(10, chars - 4))}</span>`, 'rule');
+    if (!await paced(id)) return;
+    gap(2);
+    line(`<ul class="bul">${e.detail.bullets.map(b => `<li>${escapeHtml(b)}</li>`).join('')}</ul>`);
+  } else {
+    line(`<ul class="bul">${e.bullets.map(b => `<li>${b}</li>`).join('')}</ul>`);
+  }
   if (!await paced(id)) return;
   if (e.links) {
     gap(2);

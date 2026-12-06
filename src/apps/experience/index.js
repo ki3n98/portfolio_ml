@@ -14,7 +14,6 @@ export function initExperienceWindow() {
         <span class="experience-card__date">${escapeHtml(e.dates)}</span>
       </div>
       ${e.context ? `<p class="experience-card__context">${escapeHtml(e.context)}</p>` : ''}
-      <ul class="experience-card__list">${e.bullets.map(b => `<li>${b}</li>`).join('')}</ul>
       <div class="experience-card__tags">${e.tags.map(t => `<span class="tag">${escapeHtml(t)}</span>`).join('')}</div>
       ${e.links ? `<div class="experience-card__links">${e.links.map(([url, label]) =>
         `<a href="${escapeHtml(url)}"${/^https?:/.test(url) ? ' target="_blank" rel="noopener noreferrer"' : ''}>${escapeHtml(label)}</a>`).join('')}</div>` : ''}

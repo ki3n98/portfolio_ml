@@ -195,6 +195,9 @@ function scene(ms, now) {
   return rows;
 }
 
+// Rows the pinned narration bar covers at the top of the screen.
+export const NARR_ROWS = 3;
+
 // Camera anchor: keep the focused section just under the pinned narration.
 // The camera moves when the light ARRIVES, not when it leaves, so the
 // departing section (with its accent tie-in) stays on screen while the
@@ -204,7 +207,8 @@ function camTarget(ms, visibleRows) {
   let s = 0;
   for (let i = 1; i <= 4; i++) if (ms >= arrive[i]) s = i;
   const maxScroll = Math.max(0, SC.total - visibleRows);
-  if (s === 0) return 0;
+  // Negative = push the frame down so the ad card clears the narration bar.
+  if (s === 0) return -NARR_ROWS;
   const top = s === 1 ? SC.box1 : s === 2 ? SC.box2 : s === 3 ? SC.box3 : SC.result;
   return Math.min(maxScroll, Math.max(0, top - 7));
 }

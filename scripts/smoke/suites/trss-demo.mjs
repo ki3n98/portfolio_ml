@@ -24,6 +24,13 @@ export default async function trssDemo({ page, check, open, shot }) {
     undefined, { timeout: 15000 }).catch(() => {});
   check(await page.evaluate(() => document.getElementById('term-screen').textContent.includes('Thomson Reuters')),
     'experience details did not print below the demo after settle');
+  await page.waitForFunction(() => document.getElementById('term-screen').textContent.includes('leaderboard trap'),
+    undefined, { timeout: 15000 }).catch(() => {});
+  const screenText = await page.evaluate(() => document.getElementById('term-screen').textContent);
+  check(screenText.includes('RECALL'), 'stat band is missing RECALL row');
+  check(screenText.includes('0.795'), 'stat band is missing 0.795');
+  check(screenText.includes('leaderboard trap'), 'lean bullets did not print after settle');
+  check(!screenText.includes('MODELS'), 'stat band still shows removed MODELS row');
 
   await page.evaluate(() => document.querySelectorAll('.trss-demo__btn')[1].click()); // ► replay
   await page.waitForFunction(() => document.querySelector('.trss-demo').dataset.state === 'playing');

@@ -100,6 +100,12 @@
 .term .ln { white-space: pre-wrap; overflow-wrap: anywhere; max-width: 100ch; }
 /* FIGlet banners are wider than 80 columns; never wrap them. */
 .term .ln.banner { max-width: none; overflow: visible; white-space: pre; }
+.term .ln.stat-row { white-space: pre; }
+/* 45-char stat rows exceed a 380px screen at the default 14px; shrink to fit. */
+@media (max-width: 480px) {
+  .term .ln.stat-row { font-size: 12px; }
+}
+.term .ln.ctx { padding-left: 2ch; }
 .term .ln pre { margin: 0; font: inherit; }
 .term .ln > pre { white-space: pre-wrap; overflow-wrap: anywhere; }
 .term .ln p { margin: 2px 0 0; }

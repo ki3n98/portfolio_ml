@@ -5,10 +5,13 @@ import {
   STEPS, T, SCENE_W, NARRATION, esc, rowHtml, rowLen,
   measureCharRatio, stepAt,
 } from './trss-engine.js';
-import { scene, camTarget } from './trss-scene.js';
+import { scene, camTarget, NARR_ROWS } from './trss-scene.js';
 
 const MAX_FONT = 13;
 const NARR_MAX_FONT = 11.5;
+// Scene rows the screen shows: the ad card (24 rows) plus the narration
+// offset, so the tallest flow-chart section fits without a tall empty panel.
+const CONTENT_ROWS = 28;
 
 let raf = null;
 let ro = null;
@@ -56,13 +59,14 @@ export function mountTrssDemo(mount, { onDone } = {}) {
   let charRatio = 0.60;
   let fontPx = 12, linePx = 16.6, visibleRows = 30;
   function fit() {
-    screenEl.style.height = Math.max(420, mount.clientHeight - 78) + 'px';
     charRatio = measureCharRatio(getComputedStyle(frameEl).fontFamily);
     const w = screenEl.clientWidth - 40;
     fontPx = Math.max(8, Math.min(w / ((SCENE_W + 2) * charRatio), MAX_FONT));
     linePx = fontPx * 1.38;
     frameEl.style.fontSize = fontPx.toFixed(2) + 'px';
     narrEl.style.fontSize = Math.min(NARR_MAX_FONT, fontPx).toFixed(2) + 'px';
+    const avail = Math.max(300, mount.clientHeight - 78);
+    screenEl.style.height = Math.min(avail, Math.ceil(CONTENT_ROWS * linePx) + 20) + 'px';
     visibleRows = Math.max(12, Math.floor(screenEl.clientHeight / linePx));
   }
 
@@ -131,7 +135,7 @@ export function mountTrssDemo(mount, { onDone } = {}) {
     el.dataset.state = 'playing';
     skipBtn.disabled = false;
     lastStep = -1;
-    scroll = 0;
+    scroll = -NARR_ROWS;
     if (reducedMotion) { finish(); return; }
     t0 = performance.now();
     last = t0;

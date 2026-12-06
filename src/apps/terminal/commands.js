@@ -7,7 +7,7 @@ import {
 } from './state.js';
 import {
   screen, crt, input, win, line, pre, gap, dim, hi, link, cmdLink, pad, padVis, syncPrompt, applyFontSize,
-  echoTyped, pace, settleBanner, setStatus, startRun, isCurrent, scanlineSweep,
+  echoTyped, pace, settleBanner, setStatus, startRun, isCurrent, scanlineSweep, releaseAnchor,
 } from './screen.js';
 import {
   bioBlock, projectList, expList, skillList, rootTable, dirListing, printExpDetails, openProject, expBanner,
@@ -143,6 +143,9 @@ async function playTrssDemo(e, id) {
     printExpDetails(e, id, { banner: false });
     const demo = screen.querySelector('.trss-demo');
     if (!demo) return;
+    // pin() would keep dragging the view back to the echoed command as the
+    // details print, so release it before scrolling to the demo's final state.
+    releaseAnchor();
     const top = Math.min(demo.offsetHeight, screen.scrollHeight - screen.clientHeight);
     if (reduced) screen.scrollTop = top;
     else screen.scrollTo({ top, behavior: 'smooth' });

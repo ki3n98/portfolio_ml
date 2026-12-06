@@ -165,6 +165,13 @@ export function isCurrent(id) {
   return id === runId;
 }
 
+// Drops the echo anchor so programmatic scrolls (e.g. after the TRSS demo
+// settles) aren't fought by pin() on every appended line.
+export function releaseAnchor() {
+  anchor = null;
+  pinAnim++;
+}
+
 // Starts a run: aborts any in-flight echo, pending waits, and reveals a fresh id.
 export function startRun() {
   anchor = null;
