@@ -270,7 +270,7 @@ body::after {
 .term .ln.sect-row .body { min-width: 0; }
 
 .trss-demo {
-  position: relative; z-index: 1; display: flex; flex-direction: column; max-width: 100%;
+  position: relative; z-index: 1; display: flex; flex-direction: column; max-width: 100ch;
   margin: 6px 0 2px; border: 1px solid var(--ph-faint); border-radius: 3px; overflow: hidden;
   background: var(--screen); color: var(--ph);
   box-shadow: 0 0 0 1px rgba(0, 0, 0, .35), inset 0 0 0 1px rgba(255, 255, 255, .04);
