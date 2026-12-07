@@ -1,4 +1,4 @@
-import { escapeHtml } from '../../shared/utils.js';
+import { escapeHtml, isMobile } from '../../shared/utils.js';
 import { textAny } from '../../shared/ascii.js';
 import { PROJECT_DETAILS } from '../../data/project-details.js';
 import { S, projects, experience, skillGroups, awardCount, skillCount, cwdPath, resolveProject } from './state.js';
@@ -60,16 +60,44 @@ export async function expList(id, { full = false } = {}) {
   }
 }
 
+const faintS = s => `<span class="faint">${s}</span>`;
+
 export async function skillList(id) {
-  for (const g of skillGroups) {
-    const h = line(`  ${hi(escapeHtml(g.name))}`, '', FAST);
+  const banner = pre(indentBlock(await textAny('SKILLS', S.detailFont)), 'banner');
+  fitBannerWidth(banner);
+  if (!await paced(id)) return;
+  line(' Volume in drive C is TERMINAL');
+  if (!await paced(id)) return;
+  line(` Directory of ${escapeHtml(cwdPath())}`);
+  gap(2);
+  const nameW = skillGroups.reduce((w, g) => Math.max(w, g.name.length), 0);
+  const colW = skillGroups.reduce((w, g) => Math.max(w, ...g.skills.map(([l]) => l.length)), 0) + 4;
+  // One column on phones: the widest row (3 × 30 chars) would wrap mid-branch.
+  const cols = isMobile() ? 1 : 3;
+  for (let gi = 0; gi < skillGroups.length; gi++) {
+    const g = skillGroups[gi];
+    const last = gi === skillGroups.length - 1;
+    const items = g.skills.map(([l]) => l);
+    const h = line(`  ${faintS(last ? '└─' : '├─')}─ ${hi(escapeHtml(g.name))}${faintS('/')} ${faintS('·'.repeat(nameW + 3 - g.name.length))} ${dim(`${g.skills.length} tool${g.skills.length > 1 ? 's' : ''}`)}`, '', FAST);
     if (!await paced(id, (h._revealMs || 0) + 20)) return;
-    const cells = g.skills.map(([l]) => '  ' + l);
-    for (let i = 0; i < cells.length; i += 3) {
-      const r = line('  ' + [0, 1, 2].map(k => `<span class="skcell${k === 2 ? ' skcell--last' : ''}">${escapeHtml(cells[i + k] || '')}</span>`).join(''), '', FAST);
-      if (!await paced(id, (r._revealMs || 0) + 20)) return;
+    for (let r = 0; r * cols < items.length; r++) {
+      const cells = [];
+      for (let k = 0; k < cols; k++) {
+        const idx = r * cols + k;
+        if (idx >= items.length) { cells.push(' '.repeat(colW)); continue; }
+        const conn = idx === items.length - 1 ? '└──' : '├──';
+        cells.push(faintS(conn) + ' ' + escapeHtml(items[idx]) + ' '.repeat(Math.max(0, colW - 4 - items[idx].length)));
+      }
+      const el = line(`  ${last ? '   ' : '│ '}${cells.join('')}`, '', FAST);
+      if (!await paced(id, (el._revealMs || 0) + 20)) return;
+    }
+    if (!last) {
+      line(`  ${faintS('│')}`, '', FAST);
+      if (!await paced(id, 20)) return;
     }
   }
+  gap(2);
+  line(`  ${hi(String(skillCount))} ${dim(`tools in ${skillGroups.length} groups`)}`);
 }
 
 export async function rootTable(id) {

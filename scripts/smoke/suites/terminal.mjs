@@ -12,6 +12,10 @@ export default async function terminal({ page, check, isOpen, open, click, shot 
   check(await page.evaluate(() => document.getElementById('term-screen').textContent.includes('whoami')), 'terminal `help` printed no commands');
   await typeCmd('dir');
   check(await page.evaluate(() => document.getElementById('term-screen').textContent.includes('resume.pdf')), 'terminal `dir` did not list resume.pdf');
+  await typeCmd('skills');
+  const skillsText = await page.evaluate(() => document.getElementById('term-screen').textContent);
+  check(skillsText.includes('Machine Learning/'), 'terminal `skills` did not print the tree');
+  check(/\d+ tools in \d+ groups/.test(skillsText), 'terminal `skills` is missing the summary footer');
   await typeCmd('color green');
   check(await page.evaluate(() => document.getElementById('window-portfolio').dataset.ph === 'green'), 'terminal `color green` did not re-tint the window');
   await typeCmd('color amber');

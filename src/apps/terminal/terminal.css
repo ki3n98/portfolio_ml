@@ -166,9 +166,6 @@
 .term .chips { display: flex; flex-wrap: wrap; gap: 3px 4px; margin: 3px 0 0; }
 .term .chip { font-size: 11.5px; color: var(--ph-dim); border: 1px solid var(--ph-faint); padding: 0 5px; display: inline-block; }
 .term .chip--win { color: var(--ph-bright); border-color: var(--ph-dim); }
-.term .skcell { display: inline-block; width: 31%; color: var(--ph-dim); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-.term .skcell::after { content: ' ·'; color: var(--ph-faint); }
-.term .skcell--last::after { content: ''; }
 
 .term__promptbar {
   position: relative; z-index: 1; display: flex; align-items: baseline;
@@ -301,6 +298,8 @@ body::after {
 .trss-demo__frame .acc { color: var(--ph-accent); text-shadow: 0 0 8px var(--ph-accent); }
 .trss-demo__frame .faint { color: var(--ph-faint); text-shadow: none; }
 .trss-demo__frame .dim { color: var(--ph-dim); text-shadow: none; }
+.trss-demo__frame .warn { text-shadow: 0 0 8px var(--ph-warn); }
+.trss-demo__frame .alert { background: var(--ph-warn); color: var(--screen); text-shadow: none; }
 .trss-demo__status {
   display: flex; align-items: center; gap: 10px; flex-shrink: 0;
   padding: 3px 10px; background: var(--screen-2); border-top: 1px solid var(--ph-faint);

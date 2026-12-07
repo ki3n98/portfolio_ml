@@ -1,6 +1,7 @@
 import { escapeHtml } from '../../shared/utils.js';
 import { textAny, scrambleBanner, FONT_NAMES, prefersReducedMotion } from '../../shared/ascii.js';
 import { mountTrssDemo, stopTrssDemo } from './trss-demo.js';
+import { mountDdDemo, stopDdDemo } from './dd-demo.js';
 import {
   S, DIRS, PHOSPHORS, SIZE_MIN, SIZE_MAX, RESUME_PDF, GITHUB, LINKEDIN,
   projects, experience, awardCount, isWin, skillCount, resolveProject,
@@ -95,10 +96,7 @@ CMDS.awards = async (_arg, id) => {
     await pace(35);
   }
   if (!isCurrent(id)) return;
-  line('  <span class="star">★</span> AIS Datathon 2026');
-  await pace(35);
-  if (!isCurrent(id)) return;
-  line('  <span class="star">★</span> Senior Design — department showcase');
+  line('  <span class="star">★</span> AIS Datathon (2026) • 1st place');
 };
 CMDS.paper = async (_arg, id) => {
   line('  Vision-Based Distracted Driving Detection ' + dim('· with Dr. Amir Ghasemkhani'));
@@ -125,6 +123,7 @@ CMDS.paper = async (_arg, id) => {
 // false means a newer run took over and the caller must stop.
 async function sweepClear(id) {
   stopTrssDemo();
+  stopDdDemo();
   const prev = [...screen.querySelectorAll('.ln')];
   if (prev.length) await scanlineSweep(id, prev);
   if (!isCurrent(id)) return false;
@@ -153,11 +152,44 @@ async function playTrssDemo(e, id) {
   if (!reduced) screen.scrollTop = 0;
 }
 
+// Keeps the in-cabin feed centered in the viewport when the panel pops in and
+// again once the details print below it, so the animation never sits at the
+// top edge or below the fold.
+function feedScrollTop(smooth) {
+  const feed = screen.querySelector('.trss-demo .trss-demo__screen');
+  if (!feed) return;
+  const r = feed.getBoundingClientRect(), s = screen.getBoundingClientRect();
+  const max = Math.max(0, screen.scrollHeight - screen.clientHeight);
+  const top = r.top - s.top + screen.scrollTop - (screen.clientHeight - r.height) / 2;
+  const t = Math.max(0, Math.min(max, top));
+  if (smooth && !prefersReducedMotion()) screen.scrollTo({ top: t, behavior: 'smooth' });
+  else screen.scrollTop = t;
+}
+
+async function playDdDemo(e, id) {
+  if (!await sweepClear(id)) return;
+  await expBanner(e);
+  if (!isCurrent(id)) return;
+  mountDdDemo(screen, { org: e.org, onDone: async () => {
+    if (!isCurrent(id)) return;
+    // The banner already printed above the demo panel. pin() would keep
+    // dragging the view back to the echoed command while the details print,
+    // so release it first; re-center after, when the scroll range is wide
+    // enough to hold the feed mid-viewport.
+    releaseAnchor();
+    await printExpDetails(e, id, { banner: false });
+    if (!isCurrent(id)) return;
+    feedScrollTop(true);
+  } });
+  feedScrollTop(false);
+}
+
 CMDS.exp = async (arg, id) => {
   if (!arg) return expList(id);
   const e = experience[Number(arg) - 1];
   if (!e) return line('  File not found.', 'err');
   if (e.entry === 'trss') return playTrssDemo(e, id);
+  if (e.entry === 'dd') return playDdDemo(e, id);
   if (!await sweepClear(id)) return;
   return printExpDetails(e, id);
 };

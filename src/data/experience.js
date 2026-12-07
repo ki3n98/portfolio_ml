@@ -33,6 +33,7 @@ export const PORTFOLIO_EXPERIENCE = [
   },
   {
     org: 'Vision-Based Distracted Driving Detection',
+    entry: 'dd',
     role: 'Undergraduate Researcher · Co-author with Dr. Amir Ghasemkhani',
     dates: 'Aug 2025 — Feb 2026',
     icon: 'assets/icons/sys-info.png',
@@ -43,6 +44,20 @@ export const PORTFOLIO_EXPERIENCE = [
       'The training set was imbalanced (978–1,817 images per class), so I oversampled the smaller classes and kept the validation and test splits realistic.',
       'Compared the architectures quantitatively and wrote up deployment guidance for real-time, latency-sensitive object detection.',
     ],
+    detail: {
+      stats: [
+        { k: 'mAP',     v: '0.604', note: 'YOLOv11 · @.50:.95' },
+        { k: 'FPS',     v: '86.1',  note: 'RTX 3080 · real-time' },
+        { k: 'R-CNN',   v: '0.443', delta: '16× slower' },
+        { k: 'CLASSES', v: '4',     note: 'phone · eating · drinking · smoking' },
+      ],
+      bullets: [
+        'One fixed protocol across 3 detectors · 4 distraction classes (Roboflow Mobile Detection)',
+        'YOLOv11 won accuracy + speed at ~half the params — the two-stage “more accurate” assumption failed here',
+        'Imbalanced classes (978–1,817 imgs) → oversampled the small ones, kept val/test splits realistic',
+        'Deployment guidance for real-time, latency-sensitive detection → published paper (Feb 2026)',
+      ],
+    },
     tags: ['YOLOv11', 'Faster R-CNN', 'SSD', 'PyTorch', 'Roboflow'],
     links: [
       ['assets/resume/Distracted_Driving_Detection___Kien-2.pdf', 'Read Paper (PDF)'],
