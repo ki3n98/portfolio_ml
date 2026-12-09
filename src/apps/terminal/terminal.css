@@ -100,6 +100,7 @@
 .term .ln { white-space: pre-wrap; overflow-wrap: anywhere; max-width: 100ch; }
 /* FIGlet banners are wider than 80 columns; never wrap them. */
 .term .ln.banner { max-width: none; overflow: visible; white-space: pre; }
+.term .ln.desc { padding-left: 2ch; }
 .term .ln.stat-row { white-space: pre; }
 /* 45-char stat rows exceed a 380px screen at the default 14px; shrink to fit. */
 @media (max-width: 480px) {
@@ -253,7 +254,7 @@ body::after {
   .term .wd { animation: none; }
 }
 
-.term .media { white-space: normal; max-width: 560px; margin: 6px 0 8px; border: 2px solid var(--ph-accent); background: var(--screen-2); box-shadow: 0 0 0 2px #000, 4px 4px 0 rgba(0, 0, 0, .45); }
+.term .media { white-space: normal; max-width: 560px; margin: 6px 0 8px 2ch; border: 2px solid var(--ph-accent); background: var(--screen-2); box-shadow: 0 0 0 2px #000, 4px 4px 0 rgba(0, 0, 0, .45); }
 .term .media__titlebar { display: flex; align-items: center; gap: 8px; justify-content: space-between; padding: 2px 8px; background: linear-gradient(to right, var(--ph-accent), var(--ph-dim)); color: #000; font-size: 11px; font-weight: 700; letter-spacing: .12em; text-shadow: none; }
 .term .media__dot { width: 8px; height: 8px; flex: none; background: #000; box-shadow: 14px 0 0 #000, 28px 0 0 #000; margin-right: 28px; }
 .term .media__img { display: block; width: 100%; height: auto; max-height: 320px; object-fit: cover; border-top: 2px solid #000; filter: contrast(1.05) saturate(.85); }

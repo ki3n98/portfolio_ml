@@ -241,7 +241,9 @@ export async function openProject(arg, id) {
   pre(indentBlock(await textAny(p.title, S.detailFont)), 'banner');
   if (!await paced(id)) return;
   gap(4);
-  pre(indentBlock(p.desc));
+  // padding-left, not indentBlock: wrapped desc lines must hang at the
+  // same 2ch as the banner, and leading spaces only indent the first line.
+  pre(p.desc, 'desc');
   if (!await paced(id)) return;
   if (p.hubImage) {
     const name = p.hubImage.split('/').pop().toUpperCase();
