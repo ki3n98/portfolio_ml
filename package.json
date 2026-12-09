@@ -7,10 +7,8 @@
     "smoke": "node scripts/smoke/index.mjs"
   },
   "devDependencies": {
+    "figlet": "^1.13.0",
     "live-server": "^1.2.2",
     "playwright": "^1.62.1"
-  },
-  "dependencies": {
-    "figlet": "^1.13.0"
   }
 }

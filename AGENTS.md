@@ -40,7 +40,7 @@ Load only the folder for the feature you're changing.
 - **Use `escapeHtml` from `src/shared/utils.js`** for any text interpolated into HTML; don't redefine it.
 - **Set `--icon-url` with `iconStyle()` / `cssUrl()`.** They resolve the path to an absolute URL; a relative `url()` would resolve against whichever stylesheet reads the variable. Asset paths in JS are page-relative (`assets/icons/...`).
 - **The Win95 look is a token swap.** `src/styles/win95/` redefines the `--xp-*` custom properties from `base.css` and is linked after every component; component CSS reads `var(--xp-*)`. Use those tokens in new chrome CSS, not hard-coded Luna hexes.
-- **FIGlet needs the import map in `index.html`.** Browsers cannot resolve the bare `figlet` specifier and there is no bundler; fonts are lazy-loaded per name (`"ANSI Shadow"` = `node_modules/figlet/importable-fonts/ANSI Shadow.js`).
+- **FIGlet is vendored in `vendor/figlet/` (figlet 1.13.0).** Browsers cannot resolve the bare `figlet` specifier and there is no bundler, so `index.html`'s import map points at the vendored copy — not `node_modules/`, which is not deployed. Only the 21 curated fonts are vendored; after `npm i figlet@<new>`, re-copy `dist/figlet.mjs` + its chunk and any new curated fonts from `importable-fonts/`.
 - **`index.html` link order is the cascade order:** add a new stylesheet in the right spot.
 - **Anchor-checked replaces only.** Assert the anchor exists before any `str.replace` (`old in s`) — an empty pattern inserts at every position. Check slice indices are ordered before slicing.
 - **Comment sparingly:** only for a non-obvious why (a constraint, a coupling, a workaround), never to restate the code.
