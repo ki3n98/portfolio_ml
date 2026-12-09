@@ -2,6 +2,7 @@ import { escapeHtml } from '../../shared/utils.js';
 import { textAny, scrambleBanner, FONT_NAMES, prefersReducedMotion } from '../../shared/ascii.js';
 import { mountTrssDemo, stopTrssDemo } from './trss-demo.js';
 import { mountDdDemo, stopDdDemo } from './dd-demo.js';
+import { mountVfDemo, stopVfDemo } from './vf-demo.js';
 import {
   S, DIRS, PHOSPHORS, SIZE_MIN, SIZE_MAX, RESUME_PDF, GITHUB, LINKEDIN,
   projects, experience, awardCount, isWin, skillCount, resolveProject,
@@ -74,7 +75,9 @@ CMDS.whoami = async (_arg, id) => {
 // Sweep before a project detail page — but only once the name resolves,
 // so a typo still just prints the error instead of wiping the screen.
 async function showProject(arg, id) {
-  if (resolveProject(arg) < 0) return openProject(arg, id);
+  const n = resolveProject(arg);
+  if (n < 0) return openProject(arg, id);
+  if (projects[n].title === 'VeriFace') return playVfDemo(n, id);
   if (!await sweepClear(id)) return;
   return openProject(arg, id);
 }
@@ -124,6 +127,7 @@ CMDS.paper = async (_arg, id) => {
 async function sweepClear(id) {
   stopTrssDemo();
   stopDdDemo();
+  stopVfDemo();
   const prev = [...screen.querySelectorAll('.ln')];
   if (prev.length) await scanlineSweep(id, prev);
   if (!isCurrent(id)) return false;
@@ -178,6 +182,23 @@ async function playDdDemo(e, id) {
     // enough to hold the feed mid-viewport.
     releaseAnchor();
     await printExpDetails(e, id, { banner: false });
+    if (!isCurrent(id)) return;
+    feedScrollTop(true);
+  } });
+  feedScrollTop(false);
+}
+
+// VeriFace plays the check-in demo first; the full detail page (FIGlet
+// banner, desc, image, PROJECT_DETAILS sections) prints below on settle.
+async function playVfDemo(n, id) {
+  const p = projects[n];
+  if (!await sweepClear(id)) return;
+  mountVfDemo(screen, { title: p.title, award: p.award, onDone: async () => {
+    if (!isCurrent(id)) return;
+    // pin() would keep dragging the view back to the echoed command while
+    // the details print, so release it first; re-center after.
+    releaseAnchor();
+    await openProject(p.title, id);
     if (!isCurrent(id)) return;
     feedScrollTop(true);
   } });
@@ -245,6 +266,8 @@ CMDS.size = arg => {
 
 CMDS.clear = async (_arg, id) => {
   stopTrssDemo();
+  stopDdDemo();
+  stopVfDemo();
   if (!prefersReducedMotion()) {
     const lines = [...screen.querySelectorAll('.ln')];
     await scanlineSweep(id, lines);

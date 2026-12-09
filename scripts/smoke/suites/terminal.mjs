@@ -22,7 +22,9 @@ export default async function terminal({ page, check, isOpen, open, click, shot 
   check(await page.evaluate(() => document.getElementById('window-portfolio').dataset.ph === 'amber'), 'terminal `color amber` did not restore the phosphor');
   await typeCmd('cd projects');
   await typeCmd('ls');
-  await page.evaluate(() => document.querySelector('#term-screen .item-lite[data-cmd^="proj"]').click());
+  // proj 1 (VeriFace) plays the check-in demo instead of printing straight
+  // away, so click a plain detail project here; the vf-demo suite covers proj 1.
+  await page.evaluate(() => document.querySelector('#term-screen .item-lite[data-cmd="proj 2"]').click());
   // Detail pages sweep-clear first, so the pane arrives after the transition.
   await page.waitForFunction(() => document.getElementById('term-screen').textContent.includes('ARCHITECTURE'), undefined, { timeout: 8000 }).catch(() => {});
   check(await page.evaluate(() => document.getElementById('term-screen').textContent.includes('ARCHITECTURE')), 'clicking a project bare-listing line did not open the detail pane');
