@@ -1,7 +1,7 @@
 // In-cabin camera scene for the exp 2 detail demo. Bodies are signed-distance
 // shapes rasterised to an ASCII density ramp, so limbs move continuously
 // instead of swapping hand-drawn frames.
-import { esc, span, clamp01, easeOut, easeInOut } from './trss-engine.js';
+import { span, clamp01, easeOut, easeInOut } from './trss-engine.js';
 
 // Benchmark numbers mirror the bullet copy in experience.js.
 export const FPS = 86.1, MMAP = '0.604';

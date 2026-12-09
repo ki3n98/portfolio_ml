@@ -3,7 +3,7 @@
 
 import {
   AD, VECTOR, LABELS, WINNER, T, ARROW, MAT, C, SC, ROSE,
-  BW, IN, SCENE_W, CARD_X, BOX_X, MID,
+  BW, IN, CARD_X, BOX_X, MID,
   BLANK, seg, pad, center, bar, rowLen, clamp01, easeInOut, easeOut,
 } from './trss-engine.js';
 

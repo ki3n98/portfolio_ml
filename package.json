@@ -4,10 +4,14 @@
   "private": true,
   "scripts": {
     "dev": "node scripts/dev.mjs",
+    "lint": "eslint .",
     "smoke": "node scripts/smoke/index.mjs"
   },
   "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.16.0",
     "figlet": "^1.13.0",
+    "globals": "^17.15.0",
     "live-server": "^1.2.2",
     "playwright": "^1.62.1"
   }

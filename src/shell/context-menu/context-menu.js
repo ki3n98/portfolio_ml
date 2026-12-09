@@ -14,7 +14,7 @@ export function openContextMenu({ x, y, items, target }) {
   const menu = createMenu(items, target || 'Menu');
   document.body.appendChild(menu);
   positionRoot(menu, x, y);
-  bindInteractions(menu, items);
+  bindInteractions(menu);
 }
 
 export function closeContextMenu() {
@@ -247,7 +247,7 @@ function bindLeafClicks(node) {
   });
 }
 
-function bindInteractions(menu, items) {
+function bindInteractions(menu) {
   const parentBtns = menu.querySelectorAll('.context-menu__item--parent');
 
   parentBtns.forEach(btn => {

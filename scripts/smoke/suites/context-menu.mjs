@@ -1,4 +1,4 @@
-export default async function contextMenu({ page, check, isOpen, open, close, closeAll, openCtx, shot }) {
+export default async function contextMenu({ page, check, open, close, closeAll, openCtx, shot }) {
   await openCtx(700, 500);
   await page.waitForTimeout(100);
   check(await page.evaluate(() => {

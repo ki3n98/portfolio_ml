@@ -1,0 +1,6 @@
+#!/bin/sh
+# Fast gate: lint only. Full smoke runs in CI (.github/workflows/ci.yml).
+npm run lint || {
+  echo "pre-commit: lint failed — fix or bypass with --no-verify" >&2
+  exit 1
+}

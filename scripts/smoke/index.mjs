@@ -23,9 +23,10 @@ import trssDemo from './suites/trss-demo.mjs';
 import ddDemo from './suites/dd-demo.mjs';
 import vfDemo from './suites/vf-demo.mjs';
 import session from './suites/session.mjs';
+import mobile from './suites/mobile.mjs';
 
 const SUITES = [windows, contextMenu, desktopView, desktopFiles, desktopKeyboard, windowChrome,
-  calculator, notepadExplorer, paint, gradientDescent, terminal, trssDemo, ddDemo, vfDemo, session];
+  calculator, notepadExplorer, paint, gradientDescent, terminal, trssDemo, ddDemo, vfDemo, session, mobile];
 
 const SCRIPTS = join(dirname(fileURLToPath(import.meta.url)), '..');
 const ROOT = process.env.SMOKE_ROOT || join(SCRIPTS, '..');

@@ -32,6 +32,20 @@ export default async function trssDemo({ page, check, open, shot }) {
   check(screenText.includes('leaderboard trap'), 'lean bullets did not print after settle');
   check(!screenText.includes('MODELS'), 'stat band still shows removed MODELS row');
 
+  // Regression guard: screen.js pin() used to re-anchor to the echoed line on
+  // every appended detail, fighting onDone's scroll and leaving the demo's
+  // final frame stuck below the fold (scrollTop 0). After settle the demo
+  // panel must be inside the terminal viewport.
+  await page.waitForTimeout(600);
+  const demoVisible = await page.evaluate(() => {
+    const s = document.getElementById('term-screen');
+    const d = s.querySelector('.trss-demo');
+    if (!d) return false;
+    const dr = d.getBoundingClientRect(), sr = s.getBoundingClientRect();
+    return dr.top < sr.bottom && dr.bottom > sr.top;
+  });
+  check(demoVisible, 'TRSS demo final frame is below the fold after settle — pin() anchor regression (releaseAnchor)');
+
   await page.evaluate(() => document.querySelectorAll('.trss-demo__btn')[1].click()); // ► replay
   await page.waitForFunction(() => document.querySelector('.trss-demo').dataset.state === 'playing');
   check(!(await page.evaluate(() => document.querySelector('.trss-demo__btn').disabled)),

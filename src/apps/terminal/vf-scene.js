@@ -157,7 +157,6 @@ const EMB_BOTTOM = EMB_Y + EMB_LINES.length + 1;
 const ROS_Y = EMB_BOTTOM + 3;
 // each roster row starts counting up here, staggered by index
 const cosStart = (i) => T.match + i * 450;
-const cosDone = (i) => cosStart(i) + 450;
 export function bestCos(ms) {
   const t = easeOut(clamp01((ms - cosStart(0)) / 900));
   return MATCH.cos * t;
