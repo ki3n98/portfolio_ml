@@ -141,7 +141,7 @@ export async function dirListing(dir, id) {
   }
 }
 
-function fitBannerWidth(el) {
+export function fitBannerWidth(el) {
   // Banners never wrap; shrink the font until the widest line fits.
   let px = parseFloat(getComputedStyle(el).fontSize);
   for (let i = 0; i < 30 && el.scrollWidth > el.clientWidth && px > 6; i++) {
@@ -238,7 +238,8 @@ export async function openProject(arg, id) {
   }
   rule();
   if (!await paced(id)) return;
-  pre(indentBlock(await textAny(p.title, S.detailFont)), 'banner');
+  const banner = pre(indentBlock(await textAny(p.title, S.detailFont)), 'banner');
+  fitBannerWidth(banner);
   if (!await paced(id)) return;
   gap(4);
   // padding-left, not indentBlock: wrapped desc lines must hang at the

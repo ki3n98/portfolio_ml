@@ -225,6 +225,14 @@
   .term__keybar .hint { display: none; }
 }
 
+@media (max-width: 480px) {
+  /* Status row would push the size controls past the viewport; drop the
+     decorative rotator so counts + size controls both fit on one line. */
+  .term__status { gap: 6px; flex-wrap: wrap; }
+  .term__status .cell { min-width: 0; }
+  .term__status .rot, .term__status .spacer { display: none; }
+}
+
 #window-portfolio .window__body { padding: 0; overflow: hidden; display: flex; }
 
 body::after {

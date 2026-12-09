@@ -68,6 +68,11 @@
   white-space: nowrap;
 }
 
+@media (max-width: 480px) {
+  .experience-card__header { flex-wrap: wrap; gap: 0.5rem; }
+  .experience-card__date { padding: 0.25rem 0.5rem; }
+}
+
 .experience-card__title {
   margin: 0 0 0.4rem;
   font-family: var(--font-heading);

@@ -18,7 +18,7 @@
 .contact__email {
   display: inline-block;
   font-family: var(--font-heading);
-  font-size: clamp(2rem, 4vw, 3rem);
+  font-size: clamp(1.35rem, 7.2vw, 3rem);
   font-weight: 700;
   color: var(--text);
   position: relative;

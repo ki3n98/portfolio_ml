@@ -1,11 +1,11 @@
-import { escapeHtml } from '../../shared/utils.js';
+import { escapeHtml, isMobile } from '../../shared/utils.js';
 import { textAny, scrambleBanner, FONT_NAMES, prefersReducedMotion } from '../../shared/ascii.js';
 import { mountTrssDemo, stopTrssDemo } from './trss-demo.js';
 import { mountDdDemo, stopDdDemo } from './dd-demo.js';
 import { mountVfDemo, stopVfDemo } from './vf-demo.js';
 import {
   S, DIRS, PHOSPHORS, SIZE_MIN, SIZE_MAX, RESUME_PDF, GITHUB, LINKEDIN,
-  projects, experience, awardCount, isWin, skillCount, resolveProject,
+  projects, experience, isWin, skillCount, resolveProject,
 } from './state.js';
 import {
   screen, crt, input, win, line, pre, gap, dim, hi, link, cmdLink, pad, padVis, syncPrompt, applyFontSize,
@@ -13,6 +13,7 @@ import {
 } from './screen.js';
 import {
   bioBlock, projectList, expList, skillList, rootTable, dirListing, printExpDetails, openProject, expBanner,
+  fitBannerWidth,
 } from './blocks.js';
 
 const STANDARD_STATUS = `${projects.length} projects · ${experience.length} positions · ${skillCount} tools`;
@@ -20,6 +21,7 @@ const STANDARD_STATUS = `${projects.length} projects · ${experience.length} pos
 export const CMDS = {};
 
 CMDS.help = async (_arg, id) => {
+  const mobile = isMobile();
   for (const [c, d] of [
     ['exp [n]', 'experience; n prints every bullet'],
     ['proj [n|name]', 'full cards; n|name opens the detail page'],
@@ -36,7 +38,13 @@ CMDS.help = async (_arg, id) => {
     ['clear · history · ver', 'housekeeping'],
   ]) {
     if (!isCurrent(id)) return;
-    line(`  ${padVis(c, 28)}${dim(escapeHtml(d))}`);
+    // Two columns wrap mid-phrase on phones; stack the description under the command.
+    if (mobile) {
+      line(`  ${c}`);
+      line(`  ${dim(escapeHtml(d))}`);
+    } else {
+      line(`  ${padVis(c, 28)}${dim(escapeHtml(d))}`);
+    }
     await pace(55);
   }
 };
@@ -65,6 +73,7 @@ CMDS.whoami = async (_arg, id) => {
   scrambleBanner(bannerEl, art);
   await settleBanner(bannerEl, art, id);
   if (!isCurrent(id)) return;
+  fitBannerWidth(bannerEl);
   line(`  ${dim('Data Scientist · NLP + computer vision · Southern California')}`);
   await pace(110);
   if (!isCurrent(id)) return;
@@ -239,6 +248,7 @@ CMDS.font = async (arg, id) => {
   scrambleBanner(bannerEl, art);
   await settleBanner(bannerEl, art, id);
   if (!isCurrent(id)) return;
+  fitBannerWidth(bannerEl);
   S.bannerFont = name;
   S.detailFont = name;
   line(`  banner + detail pages → ${hi(escapeHtml(name))}`);

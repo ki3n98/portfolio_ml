@@ -95,6 +95,13 @@ function pin() {
 export function rawLine(html = '', cls = '') {
   const d = document.createElement('div');
   d.className = 'ln' + (cls ? ' ' + cls : '');
+  // Leading spaces become a hanging indent: wrapped lines keep the offset
+  // instead of falling back to the left edge.
+  const indent = html.match(/^ +/);
+  if (indent) {
+    html = html.slice(indent[0].length);
+    d.style.paddingLeft = indent[0].length + 'ch';
+  }
   d.innerHTML = html;
   screen.appendChild(d);
   pin();
