@@ -74,6 +74,8 @@ export const PROJECT_DETAILS = {
       "Repo founder and backend lead: 84 of 182 commits on a team of 6",
       "The whole RBAC system: role hierarchy, assignment rules, and audit log (I was the sole author of the permission module)",
       "The face-matching pipeline: upload validation, the embedding service, the cosine best-match logic, and per-event roster scoping",
+      "Designed the PostgreSQL data layer: 512-dim face embeddings in ARRAY columns, per-event enrollment rosters, and an audit log for every admin data edit",
+      "The CSV bulk-import pipeline with strict input validation",
       "Trained the EfficientNet-B0 live-vs-spoof classifier (ImageFolder with crop, flip, color-jitter, and rotation augmentation)",
       "The WebSocket live-feed manager, about 160 pytest tests (auth, events, matching, liveness), and the Docker/CUDA setup the judges ran",
     ],
